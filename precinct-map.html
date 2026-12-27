@@ -9,10 +9,12 @@
 <meta property="og:url" content="https://samkp.com/precinct-map.html">
 <meta property="og:image" content="https://samkp.com/assets/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/header.css">
+<script src="assets/header.js" defer></script>
 <style>
 /* precinct map only - the shared layer lives in assets/site.css */
 /* The map is the whole page, so the header sits in flow above it rather than
@@ -20,23 +22,19 @@
    only the height is trimmed, since the map takes whatever is left. */
 html,body{height:100%;overflow:hidden}
 body{background:var(--field);font-family:var(--ui-font),system-ui,sans-serif;display:flex;flex-direction:column}
-/* Only what this page needs: the header sits in flow above the map rather than
-   floating over it. Its size, measure and brand come from site.css unchanged, so
-   the bar is identical to every other page. */
-nav{background:var(--field);position:relative;z-index:10}
+/* The standard header (assets/header.css), with less air around it so the map
+   keeps the room. */
+.top{flex:none;gap:8px;padding-top:14px;padding-bottom:6px}
 .map-frame{flex:1;width:100%;border:none;display:block;min-height:0}
-
-/* On a phone the branded bar is 184px — 23% of the viewport — sitting on top of
-   a map that wants to be full screen. This is the one page where the header is
-   not the point, so the wordmark steps aside below 640px and the links run in a
-   single row, returning ~128px to the map. Every other page keeps its wordmark. */
-@media(max-width:640px){
-  nav .brand{display:none}
-  nav:has(.brand){flex-direction:row;padding:6px 12px;gap:6px}
-}
+.map-off{flex:1;padding:40px 20px;text-align:center;color:var(--cream);font:400 17px/1.5 var(--body-font),Georgia,serif}
+.map-off a{color:var(--gold)}
+@media(max-width:760px){.top{gap:2px;padding-top:10px;padding-bottom:0}.top img{height:32px}}
 </style></head>
 <body>
-<nav aria-label="samkp.com"><a class="brand" href="/"><img src="/assets/logo-wordmark.webp" alt="SamKP.com" width="480" height="122"></a><ul><li><a href="/">Home</a></li><li><a href="/consulting.html">Consulting</a></li><li><a href="/resume.html">Resume</a></li><li><a aria-current="page" href="/precinct-map.html"><span class="nav-long">Precinct </span>map</a></li><li><a href="/d1/">D1</a></li></ul></nav>
+<header class="top">
+  <a id="mark" href="index.html" draggable="false"><img draggable="false" src="assets/logo-wordmark.webp" alt="SamKP.com, home" width="480" height="122"></a>
+  <nav class="quiet" aria-label="samkp.com"><a href="portfolio.html">Portfolio</a><a href="resume.html">Resume</a><a href="contact.html">Contact</a></nav>
+</header>
 <iframe id="mapFrame" class="map-frame" title="Berkeley Precinct Map" allow="fullscreen"></iframe>
 <noscript><p style="padding:16px;color:#EAE1C6">The precinct map needs JavaScript.
   <a style="color:#F2B417" href="https://kpsmas123-bit.github.io/berkeley-precinct-map/">Open it directly</a>.</p></noscript>
@@ -65,6 +63,15 @@ nav{background:var(--field);position:relative;z-index:10}
     if (county) h = h.replace(/^county\/?/, "");
     return BASE + (county ? "county.html" : "index.html") + (h ? "#" + h : "");
   }
+  /* somewhere that refuses embedded sites: say so, and link to it */
+  document.addEventListener("securitypolicyviolation", function (e) {
+    if (!/^(frame|child)-src/.test(e.effectiveDirective) || !frame.parentNode) return;
+    var p = document.createElement("p");
+    p.className = "map-off";
+    p.innerHTML = 'The map can\u2019t load inside this preview. <a target="_blank" rel="noopener">Open the map</a>';
+    p.querySelector("a").href = srcFromHash();
+    frame.replaceWith(p);
+  });
   frame.src = srcFromHash();
 
   window.addEventListener("message", function (ev) {

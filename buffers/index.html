@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Berkeley 600-ft Childcare Buffers</title>
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:wght@400;600&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/header.css">
+<script src="../assets/header.js" defer></script>
 <style>
 /*
 VOICE: plain working map, newspaper graphics-desk clarity.
@@ -101,9 +103,17 @@ a{color:inherit}
 .sw.f{width:18px;height:5px;border-radius:3px;background:var(--face)}
 .cov td.n b{font-weight:600}
 @media(max-width:600px){.figs{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}#map{height:70vh}}
+/* the standard header (assets/header.css) on a strip of the site's orange */
+.mast{--gold:#F2B417;--body-font:Lora;background:#C6572A;color:#EAE1C6;overflow:clip}
+.mast .top{padding-top:22px}.mast a{text-decoration:none}
+@media(max-width:760px){.mast .top{padding-top:16px;gap:10px}}
 </style>
 </head>
 <body>
+<div class="mast"><header class="top">
+  <a id="mark" href="../index.html" draggable="false"><img draggable="false" src="../assets/logo-wordmark.webp" alt="SamKP.com, home" width="480" height="122"></a>
+  <nav class="quiet" aria-label="samkp.com"><a href="../portfolio.html">Portfolio</a><a href="../resume.html">Resume</a><a href="../contact.html">Contact</a></nav>
+</header></div>
 <section class="band"><div class="wrap">
 <h1 id="title">600-ft preschool buffers across Berkeley's licensed childcare centers</h1>
 <div class="figs">

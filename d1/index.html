@@ -8,12 +8,14 @@
 <meta property="og:url" content="https://samkp.com/d1/">
 <meta property="og:image" content="https://samkp.com/assets/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 </head><body class="field">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600&family=Poppins:wght@600;800&family=Public+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600&family=Lora:wght@400;600&family=Poppins:wght@600;800&family=Public+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/header.css">
+<script src="../assets/header.js" defer></script>
 <style>
 /* Layout: field-desk sheet. Map left, precinct readout right, a "what it takes" calculator below. */
 /* This page only. The orange field, nav, footer and brand tokens are in
@@ -100,7 +102,10 @@ svg#dots .muted{fill:var(--muted)}
 .secnote{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 td.w{color:var(--wru);font-weight:600}
 </style>
-<nav aria-label="samkp.com"><a class="brand" href="/"><img src="/assets/logo-wordmark.webp" alt="SamKP.com" width="480" height="122"></a><ul><li><a href="/">Home</a></li><li><a href="/consulting.html">Consulting</a></li><li><a href="/resume.html">Resume</a></li><li><a href="/precinct-map.html"><span class="nav-long">Precinct </span>map</a></li><li><a aria-current="page" href="/d1/">D1</a></li></ul></nav>
+<header class="top">
+  <a id="mark" href="../index.html" draggable="false"><img draggable="false" src="../assets/logo-wordmark.webp" alt="SamKP.com, home" width="480" height="122"></a>
+  <nav class="quiet" aria-label="samkp.com"><a href="../portfolio.html">Portfolio</a><a href="../resume.html">Resume</a><a href="../contact.html">Contact</a></nav>
+</header>
 
 <div class="wrap">
 <header>
@@ -425,7 +430,7 @@ CUR=SNAPCUR;renderStatic();renderAll(true);fRound=0;fShow(0);
   // Live feed: poll the same-origin file the Actions cron writes.
   // Shape is unchanged from the old db collection:
   //   [{seq,label,rov_updated,first_choice:{...},rounds:[{round,candidate,votes}]}]
-  const FEED='/d1/updates.json', POLL=5*60*1000;
+  const FEED='updates.json', POLL=5*60*1000;
   async function load(){
     try{
       const r=await fetch(FEED,{cache:'no-store'});

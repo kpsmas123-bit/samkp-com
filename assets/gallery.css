@@ -37,7 +37,7 @@ main{position:relative;max-width:1320px;margin:0 auto;padding:22px 40px 90px}
 .bit.bare img{background:none;box-shadow:none;filter:drop-shadow(0 4px 7px rgba(10,40,60,.35))}
 .bit.flat img{box-shadow:none;border-radius:0;background:none}
 /* the studio host: the same whole cutout as on the home page */
-.host{position:absolute;z-index:4;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transform-origin:50% 12%;transition:opacity .5s;filter:drop-shadow(0 2px 3px rgba(6,4,20,.45))}
+.host{position:absolute;z-index:4;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transform-origin:50% 50%;transition:opacity .5s;filter:drop-shadow(0 2px 3px rgba(6,4,20,.45))}
 .host img{display:block;width:100%;height:auto}
 .host:before{content:"";position:absolute;left:0;right:0;bottom:-1.5%;height:5%;background:radial-gradient(closest-side,rgba(4,2,16,.75),transparent);transition:opacity .2s}
 .host.air:before{opacity:0}.host.held{cursor:grabbing}
@@ -60,6 +60,9 @@ main{position:relative;max-width:1320px;margin:0 auto;padding:22px 40px 90px}
 .room .bit:nth-of-type(even) .bob{animation-name:lull2}
 .room .bit img{box-shadow:0 2px 4px rgba(40,14,0,.28),0 14px 26px rgba(40,14,0,.32)}
 .room .bit.bare img{box-shadow:none;filter:drop-shadow(0 12px 16px rgba(40,14,0,.36))}
+/* a piece that opens a page of its own says where it goes */
+.room .bit .tag{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:12px;white-space:nowrap;padding:5px 13px 6px;font-weight:600;font-size:17px;line-height:1.35;color:var(--ink);background:var(--card-bg);border-radius:1px;box-shadow:0 1px 2px rgba(40,14,0,.3),0 5px 12px rgba(40,14,0,.24);transition:background-color .2s}
+.room .bit.goes{cursor:pointer}.room .bit.goes:hover .tag,.room .bit.goes:focus-visible .tag{background:var(--gold)}
 @media(hover:hover){.room .bit:not(.up):hover,.room .bit:focus-visible{z-index:5}.room .bit:not(.up):hover{transform:rotate(0) scale(1.04)}}
 .room .bit.up{z-index:20;cursor:default}.room .bit.up.two{cursor:pointer}.room .bit.up .bob{animation:none}
 .deep .room .bit:not(.up),.deep .room .about{opacity:0;pointer-events:none}
@@ -122,5 +125,5 @@ main{position:relative;max-width:1320px;margin:0 auto;padding:22px 40px 90px}
   .info>div{margin:0}.info .say{margin-top:14px;font-size:18px}
   .bar{left:24px;right:136px;top:10px;gap:8px;justify-content:space-between}
 }
-@media(max-width:760px){.room{overflow-y:auto;-webkit-mask-image:linear-gradient(transparent 42px,#000 60px);mask-image:linear-gradient(transparent 42px,#000 60px)}.about{position:relative;left:0;top:0;transform:none;padding:84px 24px 26px}}
+@media(max-width:760px){.room .bit .tag{font-size:15px;padding:4px 9px 5px}.room{overflow-y:auto;-webkit-mask-image:linear-gradient(transparent 42px,#000 60px);mask-image:linear-gradient(transparent 42px,#000 60px)}.about{position:relative;left:0;top:0;transform:none;padding:84px 24px 26px}}
 @media(prefers-reduced-motion:reduce){.float,.one,.room .bob{animation:none}.about.wall,.bit,.turn,.info,.win{transition:none!important}}

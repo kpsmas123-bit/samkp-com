@@ -26,7 +26,7 @@ html{overflow:hidden}   /* one screen, nothing to scroll */
 /* hero */
 .hero{--lw:min(clamp(240px,32vw,440px),52vh);--lt:clamp(80px,14vh,170px);--ll:clamp(24px,14.5vw,290px);--col:calc(var(--ll) + var(--lw) + 3vw);--row:max(44px,var(--lw)*.17);--first:calc(var(--lt) + var(--lw)*.15);height:100vh;display:flex;flex-direction:column;text-align:center;position:relative;overflow:hidden}
 .logo{width:var(--lw);height:auto;display:block;transform:rotate(calc(var(--tilt)*-1));filter:drop-shadow(0 10px 22px rgba(20,10,0,.28));position:absolute;left:var(--ll);top:var(--lt);z-index:2}
-/* the menu: starts as a tidy column beside the logo, the icons in a row under it, all gently adrift */
+/* the menu: starts as a tidy column beside the logo, all gently adrift */
 nav.cloud{display:block;position:absolute;inset:0;z-index:3;max-width:none;padding:0;background:none;pointer-events:none}
 .cloud li{position:absolute;animation:drift var(--t) ease-in-out infinite alternate}
 .cloud a{display:block;padding:8px;min-height:0;font:600 1em/1.2 var(--body-font),Georgia,serif;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;opacity:1;pointer-events:auto}
@@ -36,11 +36,12 @@ nav.cloud{display:block;position:absolute;inset:0;z-index:3;max-width:none;paddi
 .w-con a{font-family:'Shrikhand',Georgia,serif;font-weight:400}
 .w-res a{font-family:'Caprasimo',Georgia,serif;font-weight:400}
 .w-mail a{font-family:'Archivo',system-ui,sans-serif;font-weight:800}
+.w-li a{font-family:'Anton',Impact,sans-serif;font-weight:400}
 @keyframes drift{from{transform:translate(0,0) rotate(var(--a))}to{transform:translate(var(--x),var(--y)) rotate(calc(var(--a) + .8deg))}}
 .w-con{left:var(--col);top:var(--first);font-size:clamp(19px,1.55vw,24px);--a:-.8deg;--x:6px;--y:5px;--t:9.5s}
 .w-res{left:var(--col);top:calc(var(--first) + var(--row));font-size:clamp(19px,1.5vw,24px);--a:-.8deg;--x:5px;--y:6px;--t:7.8s}
 .w-mail{left:var(--col);top:calc(var(--first) + var(--row)*2);font-size:clamp(19px,1.6vw,25px);--a:-.8deg;--x:7px;--y:5px;--t:8.8s}
-.w-li{left:calc(var(--col) + 8px);top:calc(var(--first) + var(--row)*3.2);--a:-1.4deg;--x:-4px;--y:6px;--t:7.4s}
+.w-li{left:var(--col);top:calc(var(--first) + var(--row)*3);font-size:clamp(20px,1.65vw,26px);--a:-.8deg;--x:5px;--y:6px;--t:7.4s}
 /* these have no place in the other pages' header, so they scroll away with the page */
 .w-li{visibility:visible}
 @media(prefers-reduced-motion:reduce){.cloud li{animation:none;transform:rotate(var(--a))}}
@@ -79,9 +80,6 @@ nav.cloud{display:block;position:absolute;inset:0;z-index:3;max-width:none;paddi
 
 /* connect */
 .connect{padding:50px 34px 20px;max-width:1080px;margin:0 auto}
-.cloud .social-btn{display:flex;align-items:center;justify-content:center;width:52px;height:52px;padding:0;background:var(--card-bg);border-radius:10px;border:2px solid rgba(38,49,42,.2);box-shadow:0 8px 20px rgba(10,20,40,.18);transition:background-color .15s,box-shadow .15s}
-.cloud .social-btn:hover,.cloud .held .social-btn{background:var(--gold);box-shadow:0 14px 28px rgba(10,20,40,.26)}
-.social-btn svg{width:28px;height:28px;fill:var(--accent)}
 
 /* puts everything back where it started */
 .reset{position:absolute;right:20px;bottom:14px;z-index:4;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;color:var(--cream);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s}
@@ -99,10 +97,8 @@ nav.cloud{display:block;position:absolute;inset:0;z-index:3;max-width:none;paddi
   .logo{left:calc(50% - var(--lw)*.516)}
   .cloud li{left:0;right:0;pointer-events:none}
   .cloud a{width:max-content;margin:0 auto;padding:0 14px;line-height:var(--row)}
-  .w-con,.w-res,.w-mail{font-size:min(9.6vw,5.4vh,44px)}
+  .w-con,.w-res,.w-li{font-size:min(9.6vw,5.4vh,44px)}
   .w-mail{font-size:min(9vw,5.1vh,41px)}
-  .w-li{top:calc(var(--first) + var(--row)*3 + 1.6vh)}
-  .cloud .social-btn{width:48px;height:48px}
   .tumble{left:50%;top:86%}
   .tumble img{height:min(12vh,25vw)}
   .me-top,.me-small{display:none}
@@ -121,7 +117,7 @@ nav.cloud{display:block;position:absolute;inset:0;z-index:3;max-width:none;paddi
       <li class="w-con"><a href="portfolio.html">Portfolio</a></li>
       <li class="w-res"><a href="resume.html">Resume</a></li>
       <li class="w-mail"><a href="contact.html">Contact</a></li>
-      <li class="w-li"><a class="social-btn" href="https://www.linkedin.com/in/sam-kaplan-pettus-b02396200" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 256 256"><path d="M216 24H40a16 16 0 0 0-16 16v176a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V40a16 16 0 0 0-16-16m-108 92v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0m88 64a8 8 0 0 1-16 0v-36a20 20 0 0 0-40 0v36a8 8 0 0 1-16 0v-64a8 8 0 0 1 15.79-1.78A36 36 0 0 1 196 144Zm-108-80a12 12 0 1 1-12-12 12 12 0 0 1 12 12"/></svg></a></li>
+      <li class="w-li"><a href="https://www.linkedin.com/in/sam-kaplan-pettus-b02396200" target="_blank" rel="noopener">LinkedIn</a></li>
     </ul></nav>
     <h1 class="sr-only">Sam Kaplan Pettus</h1>
     <img class="logo reveal-el" src="assets/logo.webp" alt="Sam Kaplan Pettus" width="920" height="920">
@@ -181,10 +177,7 @@ initReveal();
   hero.querySelectorAll('.cloud li').forEach(function(li){
     var link=li.querySelector('a');
     add(li,link,li,{mass:.4,gap:12,roomX:14,roomY:14,slack:6,
-      shape:function(b){          /* a row of circles along the word; an icon is one round block */
-        if(link.classList.contains('social-btn')){
-          var half=link.offsetWidth/2;b.hx=b.hy=half;b.size=half*2;b.inertia=half*half*2/3;b.dots=[[0,0,half*1.1]];return;
-        }
+      shape:function(b){          /* a row of circles along the word */
         var c=getComputedStyle(link),fs=parseFloat(c.fontSize);
         b.hx=(link.offsetWidth-2*parseFloat(c.paddingLeft))/2+2;b.hy=fs*.6;b.size=b.hx*2;
         b.inertia=(b.hx*b.hx+b.hy*b.hy)/3;b.dots=[];

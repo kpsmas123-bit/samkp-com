@@ -16,21 +16,23 @@
 /* contact only - the shared layer lives in assets/site.css */
 body{overflow-x:clip;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 main{position:relative;flex:1 0 auto;min-height:380px}
-/* the addresses are three soap bubbles adrift behind the game: airplanes fly over them. See the end of the page */
-.ways{--d:clamp(148px,15vw,196px);list-style:none;margin:0;padding:0}
-.ways li{position:absolute;width:var(--d);height:var(--d);z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--d)*.03);border-radius:50%;text-align:center;
-  background:radial-gradient(circle at 30% 24%,rgba(255,250,235,.34),rgba(255,250,235,.07) 24%,rgba(255,250,235,0) 46%),radial-gradient(circle at 72% 80%,rgba(255,214,140,.2),rgba(255,214,140,0) 34%),radial-gradient(circle,rgba(90,24,4,.1) 60%,rgba(255,240,210,.17) 100%);
-  box-shadow:inset 0 0 0 1.2px rgba(255,246,224,.5),inset -5px -7px 16px rgba(255,236,196,.2),0 8px 18px rgba(50,16,0,.13)}
-.ways li:nth-child(1){left:35%;top:7%}
-.ways li:nth-child(2){left:53%;top:35%}
-.ways li:nth-child(3){left:37%;top:63%}
+/* the addresses are comic-book clouds, sketched on the paper, adrift behind the game: airplanes fly over them. See the end of the page */
+.ways{--d:clamp(172px,17.5vw,232px);list-style:none;margin:0;padding:0}
+.ways li{position:absolute;width:var(--d);height:calc(var(--d)*.68);z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--d)*.012);text-align:center}
+.ways .cloud{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:#1B2A20;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#cloud .puff{fill:var(--cream);stroke:none}#cloud .pencil{filter:url(#pencil)}#cloud .faint{stroke-width:1.1;opacity:.7}
+.ways li:nth-child(2) .cloud{transform:scaleX(-1)}.ways li:nth-child(3) .cloud{transform:rotate(180deg)}
+.ways li:nth-child(1){left:34%;top:7%}
+.ways li:nth-child(2){left:52%;top:35%}
+.ways li:nth-child(3){left:36%;top:65%}
 .afloat li{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;will-change:transform}
 .afloat li.held,.afloat li.held a{cursor:grabbing}
-.ways h2,.ways a{font-family:'Courier Prime','Courier New',Courier,monospace;font-weight:700}
-.ways h2{color:var(--accent);font-size:calc(var(--d)*.125);line-height:1.1;text-shadow:var(--sh) var(--sh) 0 var(--sh-color)}
-.ways a{width:calc(var(--d)*.87);color:#FFF9E8;font-size:calc(var(--d)*.0855);line-height:1.35;text-decoration:none}
-.ways a::after{content:"";position:absolute;inset:0;border-radius:50%}   /* the whole bubble is the link */
-.ways a:hover{color:var(--gold)}
+.ways h2,.ways a{position:relative;font-family:'Courier Prime','Courier New',Courier,monospace;font-weight:700}
+.ways h2{color:var(--accent);font-size:calc(var(--d)*.105);line-height:1.1;text-shadow:none}
+.ways a{position:static;width:calc(var(--d)*.8);color:var(--ink);font-size:calc(var(--d)*.07);line-height:1.3;text-decoration:none}
+.ways a span{position:relative}
+.ways a::after{content:"";position:absolute;inset:0;border-radius:44%}   /* the whole cloud is the link */
+.ways a:hover span{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
 .ways a:focus-visible{outline:0}.ways a:focus-visible::after{outline:2px solid var(--gold);outline-offset:4px}
 /* the airplane game, drawn in pencil straight onto the paper */
 .game{position:absolute;inset:0;z-index:2;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke:#1B2A20;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -55,9 +57,9 @@ main{position:relative;flex:1 0 auto;min-height:380px}
 @media(prefers-reduced-motion:reduce){.game .up .box{animation:none}.game .flag{transition:none}}
 @media(max-width:760px){
   main{min-height:550px}
-  .ways li:nth-child(1){left:6%;top:5%}
-  .ways li:nth-child(2){left:auto;right:7%;top:35%}
-  .ways li:nth-child(3){left:auto;right:12%;top:auto;bottom:6%}
+  .ways li:nth-child(1){left:4%;top:5%}
+  .ways li:nth-child(2){left:auto;right:5%;top:35%}
+  .ways li:nth-child(3){left:auto;right:4%;top:auto;bottom:6%}
 }
 </style></head>
 <body class="field">
@@ -72,6 +74,15 @@ main{position:relative;flex:1 0 auto;min-height:380px}
       <path class="fold" d="M26 0L-12 1L-16 13L-3 5Z"/>
       <path class="paper" d="M26 0L-24 -15L-12 1Z"/>
       <path class="faint" d="M27 -1L-23 -17M25 1L-13 2M-25 -13L-11 2M-17 12L-2 5"/>
+    </g>
+    <g id="cloud">
+      <path class="puff" d="M46 112C22 117 5 100 14 82C-1 68 9 43 34 46C35 21 66 9 86 26C100 4 139 7 147 30C171 23 192 42 183 64C201 78 192 107 166 106C156 127 126 130 112 116C94 131 60 131 46 112Z"/>
+      <g class="pencil">
+        <path d="M46 112C22 117 5 100 14 82C-1 68 9 43 34 46C35 21 66 9 86 26C100 4 139 7 147 30C171 23 192 42 183 64C201 78 192 107 166 106C156 127 126 130 112 116C94 131 60 131 46 112Z"/>
+        <path class="faint" d="M44 115C20 118 4 103 12 84M36 43C38 22 64 13 84 27M89 24C104 8 134 9 145 28M149 32C169 26 188 43 181 62M185 66C198 80 190 103 168 104M114 118C126 128 152 126 164 108M48 114C62 128 92 128 110 117"/>
+        <path class="faint" d="M34 46C38 45 43 47 46 50M147 30C142 31 138 34 136 38M166 106C162 106 157 104 155 101M46 112C44 109 44 105 46 102M112 116C109 114 107 111 107 108"/>
+        <path class="faint" d="M174 100L184 90M168 101L187 82M128 122L135 115M136 123L145 114M145 121L153 113"/>
+      </g>
     </g>
     <filter id="pencil" x="-10%" y="-10%" width="120%" height="120%">
       <feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4" result="wave"/>
@@ -99,14 +110,14 @@ main{position:relative;flex:1 0 auto;min-height:380px}
     <g id="planes"></g>
   </svg>
   <ul class="ways">
-    <li><h2 class="hf">Projects</h2><a href="mailto:sam@civicvoicepartners.com">sam@civicvoice<wbr>partners.com</a></li>
-    <li><h2 class="hf">Personal</h2><a href="mailto:sam.kp.tree@gmail.com">sam.kp.tree<wbr>@gmail.com</a></li>
+    <li><svg class="cloud" viewBox="0 0 200 136" aria-hidden="true"><use href="#cloud"/></svg><h2 class="hf">Projects</h2><a href="mailto:sam@civicvoicepartners.com"><span>sam@civicvoice<wbr>partners.com</span></a></li>
+    <li><svg class="cloud" viewBox="0 0 200 136" aria-hidden="true"><use href="#cloud"/></svg><h2 class="hf">Personal</h2><a href="mailto:sam.kp.tree@gmail.com"><span>sam.kp.tree<wbr>@gmail.com</span></a></li>
   </ul>
   <button type="button" class="shoot" id="shoot" aria-label="Paper airplane. Pull back and let go, or aim with the arrow keys and press Enter, to land it in the mailbox."></button>
   <p class="sr-only" id="called" role="status"></p>
 </main>
 <script>
-/* the three addresses are bubbles, each drifting slowly around its own spot. Thrown, one bounces off the edges of the
+/* the addresses are clouds, each drifting slowly around its own spot. Thrown, one bounces off the edges of the
    page and the others, then slows down and drifts wherever it stopped. x and y are centres; hx and hy its place in the layout. */
 (function(){
   var DRAG=1.8,FAST=1800,BOUNCE=.88,SLACK=6;
@@ -135,8 +146,9 @@ main{position:relative;flex:1 0 auto;min-height:380px}
     else if(b.y<b.ry){b.y=b.ry;if(b.vy<0){b.va+=b.vx*.001;b.vy*=-BOUNCE;}}
     else if(b.y>H-b.ry){b.y=H-b.ry;if(b.vy>0){b.va-=b.vx*.001;b.vy*=-BOUNCE;}}
   }
-  function meet(p,q){                /* two round things touch */
-    var dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||.01,deep=p.w+q.w-d;
+  function girth(b,nx,ny){return 1/Math.hypot(nx/b.w,ny/b.h);}   /* middle to edge, that way: they are wider than tall */
+  function meet(p,q){                /* two clouds touch */
+    var dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||.01,deep=girth(p,dx/d,dy/d)+girth(q,dx/d,dy/d)-d;
     if(deep<=0)return;
     var nx=dx/d,ny=dy/d,pm=p.grab?0:1,qm=q.grab?0:1,sum=pm+qm;if(!sum)return;
     p.x-=nx*deep*pm/sum;p.y-=ny*deep*pm/sum;q.x+=nx*deep*qm/sum;q.y+=ny*deep*qm/sum;
@@ -195,7 +207,7 @@ main{position:relative;flex:1 0 auto;min-height:380px}
     addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
     el.addEventListener('click',function(e){if(b.dragged&&e.detail)e.preventDefault();b.dragged=false;},true);
   });
-  /* the game: pull the airplane back, let go, and land it in the mailbox. The bubbles only sway as it flies past.
+  /* the game: pull the airplane back, let go, and land it in the mailbox. The clouds only sway as it flies past.
      A miss drops to the bottom of the page and the slingshot loads another. */
   var game=(function(){
     var PULL=420,LITTER=7;
@@ -270,7 +282,7 @@ main{position:relative;flex:1 0 auto;min-height:380px}
       var nx=p.x+22*k*Math.cos(p.a),ny=p.y+22*k*Math.sin(p.a),off=Math.abs(ny-M.y);
       if(p.vx<0&&was>M.x&&nx<=M.x&&off<(W<760?50:36)*k)return land();
       var tap=nx<M.x&&nx>M.x-108*k&&off<41*k,hit=tap||nx<2||nx>W-2||ny<sky-220||ny>floor;
-      all.forEach(function(b){if(!b.grab&&Math.hypot(p.x-b.x,p.y-b.y)<b.w){b.vx+=p.vx*dt*.7;b.vy+=p.vy*dt*.7;}});   /* the wind of it */
+      all.forEach(function(b){if(!b.grab&&Math.hypot((p.x-b.x)/b.w,(p.y-b.y)/b.h)<1){b.vx+=p.vx*dt*.7;b.vy+=p.vy*dt*.7;}});   /* the wind of it */
       if(tap)box.classList.add('up');   /* any knock on the mailbox raises the flag; only a landing scores */
       if(hit)miss();
     }

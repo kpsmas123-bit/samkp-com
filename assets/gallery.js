@@ -4,8 +4,8 @@ var Gallery=(function(){
 /* ---- the work. Edit words here. ---- */
 var PROJECTS={
   terrain:{who:'Independent research, ongoing',say:'An open-source tool evaluating strategic labor leverage across all 3,143 U.S. counties.',links:[['Open Terrain','https://laborterrain.org'],['Jobs board','https://laborterrain.org/output/jobs.html']]},
-  map:{who:'Election data, 2014 to now',say:'Precinct-level results for every Berkeley election since 2014. The green and gold one is the 2016 mayor’s race: green precincts leaned Arreguín, gold leaned Capitelli. The precincts are printed over a 1915 survey of the bay. Old maps: U.S. Geological Survey, and Geographicus Rare Antique Maps.',links:[['Open the map','https://samkp.com/precinct-map.html']]},
-  count:{who:'Berkeley City Council, D1, 2026',say:'Certified results of the ranked-choice count, from the Alameda County Registrar of Voters. Daria Wrubel won by 162 votes.',links:[['Watch the rounds','https://samkp.com/d1/']]},
+  map:{who:'Election results and policy maps',say:'Berkeley elections by precinct since 2014, the big races across Alameda County, and 600-foot buffers around Berkeley childcare centers. 1915 base map: U.S. Geological Survey.'},
+  count:{who:'Berkeley City Council, D1, 2026',say:'Certified results of the ranked-choice count, from the Alameda County Registrar of Voters. Daria Wrubel won by 162 votes.',links:[['Watch the rounds','d1/index.html']]},
   cecilia:{name:'this campaign',who:'Berkeley City Council, D7, 2024',say:'Berkeley’s toughest turnout district. On staff, I ran the money and the student field program — and we won.',did:['Fundraising & a citywide donor network','Student field & turnout program','Policy & senior campaign strategy'],
     with:['SEIU 1021, UAW Region 6, California Working Families Party, Alameda County Green Party, Cal Young Democratic Socialists of America, East Bay Democratic Socialists of America, Our Revolution East Bay, Wellstone Democratic Renewal Club, Cal Berkeley Democrats, Berkeley People’s Alliance, Berkeley Tenants Union, Telegraph for People, ACCE Action, 350 Bay Area Action, REAL Action, Gen-Z for Change, Evolve California, LPAC, LGBTQ+ Victory Fund, Daily Californian Editorial Board','Pamela Y. Price, Nikki Fortunato Bas, Kate Harrison, Jovanka Beckles, Noelia Corzo, Ana Vasudeo, Leah Simon-Weisberg, Soli Alpert, Robin D. López, Victor Aguilar Jr., George Syrop, Alfred Twu']},
   kara:{name:'this campaign',who:'Oakland City Council, D2, 2025',say:'Full identity and comms for a first-time candidate in a crowded six-way special.',did:['Logo & full visual identity','Door hangers, including bilingual Chinatown','Digital ad program','Mail, yard signs & AAPI materials'],
@@ -28,8 +28,8 @@ var WINDOWS=[
   {id:'count',name:"District 1 results",cap:"D1 Ranked Choice Results",at:[53, 4, 45],back:'#081A44',w:1294,h:767,hole:[17.728,12.366,47.572,45.143],ar:1.7778,
     host:[65.5,11.6,16.6]},   /* him: left edge, width, and how far his feet stand up from the bottom */
   {id:'terrain',name:"Terrain",paper:'paper',cap:"Personal Labor Research",at:[12, 39, 27],back:'transparent',w:1200,h:1440,hole:[0,0,100,100],ar:.8333},
-  {id:'map',name:"Election mapping",go:'https://samkp.com/precinct-map.html',frame:'kara',cap:"Election mapping",at:[63, 39, 21.5],back:'transparent',w:931,h:1293,hole:[0,0,100,100],ar:0.7200,
-    /* an old globe with Alameda County on it; the maps float in its gallery */
+  {id:'map',name:"Mapping Projects",frame:'kara',cap:"Mapping Projects",at:[63, 39, 21.5],back:'transparent',w:931,h:1293,hole:[0,0,100,100],ar:0.7200,
+    /* an old globe with the Bay Area on it. It opens into three maps, and each of those (go, below) opens its page */
     set:[['globe',0,0,100,0]]},
   {id:'kara',name:"Kara Murray-Badal",cap:"Kara for Oakland D2",at:[4, 81, 44],back:'transparent',w:1200,h:860,hole:[0,0,100,100],ar:1.3953,
     /* a set, like Daria's */
@@ -77,12 +77,10 @@ var BITS=[
   ['d1-rounds','count','Round by round',P+'d1-tv-rounds.webp',850,220,57.500,53.333,42.500,0,{flat:1}],
   ['d1-lead','count','The call',P+'d1-tv-win.webp',2000,317,0.000,71.778,100.000,0,{flat:1}],
   /* the globe's gallery, laid out like Kara's */
-  ['globe','map','Alameda County globe',P+'map-globe.webp',931,1293,13,40,23,0,{bare:1}],
-  ['old-1909','map','Northbrae, 1909',P+'map-old-1909.webp',970,931,32.5,21,19,-2],
-  ['old-1892','map','Oakland and Berkeley, 1892',P+'map-old-1892.webp',974,769,68,19,23,1.6],
-  ['turnout','map','Turnout, 2020',P+'map-old-turnout.webp',1167,925,86,47,24,-1.4],
-  ['mayor-2024','map','Mayor, 2024, by precinct',P+'map-old-2024.webp',1167,927,70,82,25,1.2],
-  ['berkeley','map','Mayor, 2016',P+'map-old-2016.webp',1167,927,34,81,26,-1.4],
+  ['globe','map','Bay Area globe',P+'map-globe-bay.webp',931,1293,50,16.5,13,0,{bare:1}],
+  ['berkeley','map','Berkeley precincts',P+'map-old-2016.webp',1167,927,18.5,50,34,-1.4,{go:'precinct-map.html'}],
+  ['county','map','County precincts',P+'map-old-county.webp',1167,927,81.5,50,34,1.4,{go:'precinct-map.html#county'}],
+  ['buffers','map','Buffer zone analysis',P+'map-old-buffers.webp',1167,927,50,79,26,-.6,{go:'buffers/index.html'}],
   ['gould-mailer','gould','Campaign mailer',W+'5.webp',772,600,-12,-2,106,-1.2],
   ['gould-yard-sign','gould','Yard sign',W+'16.webp',913,600,50,-2,57,1.2],
   ['gould-mailer-back','gould','Campaign mailer, other side',W+'6.webp',777,600,49,31,57,1.6],
@@ -120,7 +118,7 @@ WINDOWS.forEach(function(v,i){
     b.setAttribute('aria-label',p.name);
     b.style.cssText='--a:'+p.a+'deg;left:'+p.at[0]+'%;top:'+p.at[1]+'%;width:'+p.at[2]+'%';
     var im=function(src,c){return '<img'+(c||'')+' src="'+src+'" alt="" width="'+p.w+'" height="'+p.h+'"'+(i>2?' loading="lazy"':'')+' draggable="false">';};
-    b.innerHTML='<span class="turn">'+im(p.src)+(p.back?im(p.back,' class="back"'):'')+'</span>';
+    b.innerHTML='<span class="turn">'+im(p.src)+(p.back?im(p.back,' class="back"'):'')+'</span>'+(p.go?'<span class="tag">'+esc(p.name)+'</span>':'');
     if(!v.set)v.view.appendChild(b);p.el=b;
   });
   if(v.other){v.head=document.createElement('h2');v.head.className='other';
@@ -133,42 +131,85 @@ WINDOWS.forEach(function(v,i){
 hang();
 }
 
-/* him, on the studio floor: pick him up and he drops back onto it */
+/* him, on the studio floor. Same rules as the cutouts on the home page: he hangs off the pointer on a spring, flies,
+   spins and bounces. The set is his room: he can't leave it, and he lands back on its floor and gets to his feet.
+   Everything is in the set's own pixels; cx, cy is his middle and a his lean */
 function puppet(v){
-  var el=v.el.querySelector('.host'),x=0,y=0,vy=0,tilt=0,held=null,raf=0,last=0;
-  function draw(){el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) rotate('+tilt.toFixed(2)+'deg)';}
-  function fall(now){
-    var t=Math.min(.03,(now-last)/1000);last=now;vy+=2600*t;y+=vy*t;tilt*=Math.exp(-7*t);
-    if(y>=0){y=0;vy=vy>160?-vy*.28:0;}
-    draw();
-    if(vy||y<0||Math.abs(tilt)>.1)raf=requestAnimationFrame(fall);else{raf=tilt=0;draw();el.classList.remove('air');}
+  var SPRING=130,GRIP=4,AIR=3,BOUNCE=.55,FAST=2200,ROOM=[.03,.02,.97];   /* left, top and right of the set */
+  var el=v.el.querySelector('.host'),still=matchMedia('(prefers-reduced-motion: reduce)');
+  var W=1,H=1,hx=1,hy=1,I=1,bx=0,by=0,cx=0,cy=0,vx=0,vy=0,a=0,w=0,out=false,down=0,held=null,raf=0,last=0;
+  el.style.bottom='calc('+v.host[2]+'% + var(--lab,0px))';
+  function survey(){
+    var old=W;W=v.box.offsetWidth||1;H=v.box.offsetHeight||1;hx=el.offsetWidth*.42;hy=el.offsetHeight/2;I=(hx*hx+hy*hy)/3;
+    var x=cx-bx,y=cy-by;bx=el.offsetLeft+el.offsetWidth/2;by=el.offsetTop+hy;cx=bx+x*W/old;cy=by+y*W/old;
   }
+  function draw(){el.style.transform='translate('+((cx-bx)/W*100/v.host[1]*100).toFixed(3)+'%,'+(cy-by).toFixed(1)+'px) rotate('+a.toFixed(4)+'rad)';}
+  function lean(){return Math.atan2(Math.sin(a),Math.cos(a));}
+  function edge(nx,ny,at){           /* one side of the room: push him back in by his deepest corner */
+    var c=Math.cos(a),s=Math.sin(a),far=-1e9,px=0,py=0;
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){
+      var X=q[0]*hx*c-q[1]*hy*s,Y=q[0]*hx*s+q[1]*hy*c,d=at-((cx+X)*nx+(cy+Y)*ny);
+      if(d>far){far=d;px=X;py=Y;}
+    });
+    if(far<=0)return false;
+    cx+=nx*far;cy+=ny*far;
+    var into=(vx-w*py)*nx+(vy+w*px)*ny;if(into>=0)return true;
+    var arm=px*ny-py*nx,hit=-(1+(into<-60?BOUNCE:0))*into/(1+arm*arm/I);
+    vx+=hit*nx;vy+=hit*ny;w+=arm*hit/I;
+    return true;
+  }
+  function step(t){
+    if(held){
+      var c=Math.cos(a),s=Math.sin(a),rx=held.gx*c-held.gy*s,ry=held.gx*s+held.gy*c;
+      var fx=SPRING*(held.px-cx-rx)-GRIP*(vx-w*ry),fy=SPRING*(held.py-cy-ry)-GRIP*(vy+w*rx);
+      vx+=(fx-AIR*vx)*t;vy+=(fy-AIR*vy)*t;w+=((rx*fy-ry*fx)/I-1.2*w)*t;
+    }else{
+      vy+=H*3.6*t;vx-=.3*vx*t;w-=.5*w*t;
+      if(down>0){vx-=5*vx*t;if(Math.hypot(vx,vy)<H*.9)w-=(70*lean()+11*w)*t;}   /* on the floor and slowing: up he gets */
+    }
+    var q=Math.hypot(vx,vy);if(q>FAST){vx*=FAST/q;vy*=FAST/q;}
+    w=Math.max(-18,Math.min(18,w));cx+=vx*t;cy+=vy*t;a+=w*t;
+    edge(1,0,ROOM[0]*W);edge(-1,0,-ROOM[2]*W);edge(0,1,ROOM[1]*H);
+    down=edge(0,-1,-(by+hy))?.12:down-t;
+  }
+  function frame(now){
+    var t=Math.min(.034,Math.max(0,(now-last)/1000)),n=Math.max(1,Math.ceil(t*240));last=now;
+    for(var i=0;i<n;i++)step(t/n);
+    if(!held&&down>0&&Math.abs(lean())<.012&&Math.abs(w)<.12&&Math.abs(vx)<6&&Math.abs(vy)<30)return rest();
+    draw();raf=requestAnimationFrame(frame);
+  }
+  function rest(){cancelAnimationFrame(raf);raf=0;cy=by;a=w=vx=vy=0;out=false;draw();el.classList.remove('air');}
+  function at(e){var b=v.box.getBoundingClientRect(),k=b.width/W||1;return [(e.clientX-b.left)/k,(e.clientY-b.top)/k];}
+  var press=null;
   el.addEventListener('pointerdown',function(e){
-    if(held||e.button!==0)return;
-    var b=v.box.getBoundingClientRect();
-    held={id:e.pointerId,x:e.clientX,y:e.clientY,k:b.width/v.box.offsetWidth||1,sx:x,sy:y,lx:e.clientX,moved:false};
+    if(press||e.button!==0)return;
+    survey();press={id:e.pointerId,x:e.clientX,y:e.clientY,at:at(e)};
     try{el.setPointerCapture(e.pointerId);}catch(err){}
   });
   el.addEventListener('pointermove',function(e){
-    if(!held||e.pointerId!==held.id)return;
-    if(!held.moved){
-      if(Math.hypot(e.clientX-held.x,e.clientY-held.y)<5)return;
-      held.moved=true;el.classList.add('held');v.el.style.zIndex=9;
-      cancelAnimationFrame(raf);raf=0;el.classList.add('air');
+    if(!press||e.pointerId!==press.id)return;
+    var p=at(e);
+    if(!held){
+      if(Math.hypot(e.clientX-press.x,e.clientY-press.y)<5)return;
+      var dx=press.at[0]-cx,dy=press.at[1]-cy,c=Math.cos(a),s=Math.sin(a);
+      held={gx:dx*c+dy*s,gy:dy*c-dx*s};
+      if(Math.hypot(held.gx,held.gy)<hy*.4)held.gy=-hy*.4;   /* held dead centre he would never swing */
+      out=true;el.classList.add('held','air');v.el.style.zIndex=9;
+      if(!still.matches&&!raf){last=performance.now();raf=requestAnimationFrame(frame);}
     }
-    x=held.sx+(e.clientX-held.x)/held.k;y=held.sy+(e.clientY-held.y)/held.k;
-    tilt+=(Math.max(-16,Math.min(16,(e.clientX-held.lx)*1.6))-tilt)*.25;held.lx=e.clientX;draw();
+    held.px=p[0];held.py=p[1];
+    if(still.matches){cx=Math.max(ROOM[0]*W+hx,Math.min(ROOM[2]*W-hx,p[0]));draw();}   /* no swinging: he just slides along the floor */
   });
   function drop(e){
-    if(!held||e.pointerId!==held.id)return;
-    var h=held,W=v.box.offsetWidth;held=null;el.classList.remove('held');v.el.style.zIndex='';
-    if(!h.moved){if(e.type==='pointerup'&&!document.body.classList.contains('zoomed'))v.btn.click();return;}
-    x=Math.max((8-v.host[0])/100*W,Math.min((81-v.host[0])/100*W,x));if(y>0)y=0;
-    vy=0;last=performance.now();raf=requestAnimationFrame(fall);
+    if(!press||e.pointerId!==press.id)return;
+    press=null;var was=held;held=null;el.classList.remove('held');v.el.style.zIndex='';
+    if(!was){if(e.type==='pointerup'&&!document.body.classList.contains('zoomed'))v.btn.click();return;}
+    if(still.matches)rest();
   }
   el.addEventListener('pointerup',drop);el.addEventListener('pointercancel',drop);
   el.addEventListener('click',function(e){e.stopPropagation();});
-  el.style.bottom='calc('+v.host[2]+'% + var(--lab,0px))';
+  addEventListener('resize',function(){if(cx||cy){survey();if(!out)cy=by;draw();}});
+  survey();cx=bx;cy=by;
 }
 
 /* hang everything: by hand on a big screen, one column with the small ones paired on a phone */
