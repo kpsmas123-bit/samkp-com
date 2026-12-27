@@ -25,11 +25,50 @@ html{scroll-snap-type:y proximity}
 @media(prefers-reduced-motion:reduce){html{scroll-snap-type:none}}
 
 /* hero */
-.hero{height:100vh;display:flex;flex-direction:column;text-align:center;position:relative;overflow:hidden;scroll-snap-align:start}
-.hero-fill{flex:1;padding:0 34px}
-.hero-row{display:contents}
-.logo{width:clamp(240px,32vw,440px);height:auto;display:block;transform:rotate(calc(var(--tilt)*-1));filter:drop-shadow(0 10px 22px rgba(20,10,0,.28));position:absolute;left:clamp(24px,6vw,100px);top:clamp(80px,12vh,140px);z-index:2}
-.portrait{width:clamp(330px,52vw,680px);max-height:calc(100vh - 60px);height:auto;display:block;filter:drop-shadow(0 16px 34px rgba(10,20,40,.3));position:absolute;right:clamp(0px,4vw,60px);bottom:0;z-index:1}
+.hero{--lw:min(clamp(240px,32vw,440px),52vh);--lt:clamp(80px,14vh,170px);--ll:clamp(24px,14.5vw,290px);height:100vh;display:flex;flex-direction:column;text-align:center;position:relative;overflow:hidden;scroll-snap-align:start}
+.logo{width:var(--lw);height:auto;display:block;transform:rotate(calc(var(--tilt)*-1));filter:drop-shadow(0 10px 22px rgba(20,10,0,.28));position:absolute;left:var(--ll);top:var(--lt);z-index:2}
+/* the menu: words adrift around the name */
+nav.cloud{display:block;position:absolute;inset:0;z-index:3;max-width:none;padding:0;background:none;pointer-events:none}
+.cloud li{position:absolute;animation:drift var(--t) ease-in-out infinite alternate}
+.cloud a{display:block;padding:8px;min-height:0;font:400 1em/1.2 var(--body-font),Georgia,serif;letter-spacing:0;text-transform:none;white-space:nowrap;opacity:1;pointer-events:auto}
+.cloud a:hover{color:var(--gold)}
+.cloud li:hover,.cloud li:focus-within{animation-play-state:paused}
+@keyframes drift{from{transform:translate(0,0) rotate(var(--a))}to{transform:translate(var(--x),var(--y)) rotate(calc(var(--a) + .8deg))}}
+.w-map{left:51%;top:17%;font-size:clamp(15px,1.25vw,19px);--a:-2.4deg;--x:7px;--y:-8px;--t:7s}
+.w-d1{left:42%;top:64%;font-size:clamp(15px,1.3vw,20px);--a:2deg;--x:-6px;--y:7px;--t:8.5s}
+.w-con{left:36%;top:7%;font-size:clamp(13px,1.05vw,16px);--a:1.2deg;--x:8px;--y:5px;--t:9.5s}
+.w-res{left:9%;top:13%;font-size:clamp(13px,1vw,16px);--a:-3deg;--x:6px;--y:7px;--t:7.8s}
+@media(prefers-reduced-motion:reduce){.cloud li{animation:none;transform:rotate(var(--a))}}
+
+/* the cutouts come out of the walls. Each is a square pushed 19.6% past its
+   edge, because the photo itself ends mid-bear and mid-sleeve: the edge crops
+   it just above the shirt lettering, where the outline is still whole. */
+.me{position:absolute;width:var(--w);height:var(--w);z-index:1;transform:rotate(var(--r,0deg));animation:pop .7s cubic-bezier(.2,.9,.3,1.12) var(--d,0s) backwards;filter:drop-shadow(0 8px 18px rgba(20,10,0,.3))}
+.me img{display:block;width:100%;height:100%}
+@keyframes pop{from{transform:rotate(var(--r,0deg)) translateY(100%)}}
+/* the sticker, adrift. Three layers so nothing repeats in step: the outer one
+   wanders sideways, the middle one up and down, the image leans side to side and stays upright. */
+.tumble{position:absolute;z-index:2;left:65%;top:47%;width:0;height:0;animation:wander 23s ease-in-out infinite alternate;pointer-events:none}
+.tumble>div{animation:bob 17s ease-in-out infinite alternate}
+.tumble img{position:absolute;height:min(17.5vh,11.5vw,185px);width:auto;max-width:none;left:0;top:0;translate:-50% -50%;rotate:-10deg;animation:turn 19s ease-in-out infinite alternate}
+@keyframes wander{from{transform:translateX(-22px)}to{transform:translateX(26px)}}
+@keyframes bob{from{transform:translateY(-16px) scale(.97)}to{transform:translateY(16px) scale(1.03)}}
+@keyframes turn{to{rotate:12deg}}
+/* pick him up and drop him anywhere on the hero. The ::before is a finger-sized grab area. */
+.tumble,.tumble>div::before,.tumble img{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tumble>div::before,.tumble img{pointer-events:auto}
+.tumble>div::before{content:"";position:absolute;left:0;top:0;width:64px;height:min(17.5vh,110px);translate:-50% -50%}
+.tumble.held,.tumble.held>div::before,.tumble.held img{cursor:grabbing}
+/* the menu words can be picked up and thrown too */
+.cloud a{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cloud li.held a{cursor:grabbing;color:var(--gold)}
+.cloud li.loose{animation-play-state:paused}
+.tumble.loose,.tumble.loose>div,.tumble.loose img{animation-play-state:paused}
+.me-right{--w:min(27vw,50vh,420px);--r:-90deg;--d:.25s;right:calc(var(--w)*-.196);top:18%}
+.me-top{--w:min(17vw,34vh,260px);--r:180deg;--d:.4s;right:5%;top:calc(var(--w)*-.196)}
+.me-left{--w:min(23vw,41vh,370px);--r:90deg;--d:.32s;left:calc(var(--w)*-.196);bottom:3%}
+.me-small{--w:min(15vw,27vh,220px);--d:.55s;left:28%;bottom:calc(var(--w)*-.196)}
+@media(prefers-reduced-motion:reduce){.me,.tumble,.tumble>div,.tumble img{animation:none}}
 .intro{font-size:clamp(17px,2.4vw,22px);line-height:1.5;max-width:40ch;margin:0 auto;padding:50px 34px 10px;text-align:center;color:var(--cream)}
 
 /* ongoing projects */
@@ -62,9 +101,18 @@ html{scroll-snap-type:y proximity}
 @media(max-width:640px){
   html{scroll-snap-type:none}
   .hero{padding-top:56px;height:80vh;height:80dvh}
-  .hero-fill{padding:0 20px}
-  .logo{width:clamp(160px,48vw,220px);left:16px;top:66px}
-  .portrait{width:clamp(200px,58vw,300px);right:50%;transform:translateX(50%)}
+  .logo{width:clamp(160px,48vw,220px);left:8vw;top:62px}
+  .cloud a{font-size:1em;padding:14px 12px}
+  .w-map{left:45%;top:43%;font-size:16px}
+  .w-d1{left:80%;top:50%;font-size:16px}
+  .w-con{left:47%;top:2.5%;font-size:14px}
+  .w-res{left:6%;top:2%;font-size:14px}
+  .tumble{left:57%;top:70%}
+  .tumble img{height:min(10.5vh,23.5vw)}
+  .me-right{--w:min(42vw,24vh);top:104px}
+  .me-top{display:none}
+  .me-left{--w:min(46vw,22vh);top:248px;bottom:auto}
+  .me-small{--w:min(29vw,16vh);left:4px}
   .intro{padding:40px 20px 10px;font-size:16px}
   .projects{padding:40px 20px 24px}
   .proj-row{flex-direction:column;align-items:stretch}
@@ -78,17 +126,20 @@ html{scroll-snap-type:y proximity}
 <body class="field">
 <main>
   <section class="hero">
-    <!-- Links only here, deliberately: the hero logo directly below is the
-         wordmark, so repeating it in the bar is the brand twice in 100px.
-         Every other page carries <a class="brand"> in the same nav. -->
-    <nav aria-label="samkp.com"><ul><li><a aria-current="page" href="/">Home</a></li><li><a href="/consulting.html">Consulting</a></li><li><a href="/resume.html">Resume</a></li><li><a href="/precinct-map.html"><span class="nav-long">Precinct </span>map</a></li><li><a href="/d1/">D1</a></li></ul></nav>
+    <!-- The home menu is loose words around the logo. Other pages keep the bar. -->
+    <nav class="cloud" aria-label="samkp.com"><ul>
+      <li class="w-map"><a href="/precinct-map.html">Precinct map</a></li>
+      <li class="w-d1"><a href="/d1/">D1</a></li>
+      <li class="w-con"><a href="/consulting.html">Consulting</a></li>
+      <li class="w-res"><a href="/resume.html">Resume</a></li>
+    </ul></nav>
     <h1 class="sr-only">Sam Kaplan Pettus</h1>
     <img class="logo reveal-el" src="assets/logo.webp" alt="Sam Kaplan Pettus" width="920" height="920">
-    <div class="hero-fill">
-      <div class="hero-row reveal-el">
-        <img class="portrait" src="assets/portrait.webp" alt="Sam Kaplan Pettus" width="680" height="680" fetchpriority="high">
-      </div>
-    </div>
+    <div class="tumble"><div><img src="assets/sam-sticker.webp" alt="Sam Kaplan Pettus" width="433" height="1200" fetchpriority="high"></div></div>
+    <div class="me me-right" aria-hidden="true"><img src="assets/portrait.webp" alt="" width="680" height="680"></div>
+    <div class="me me-top" aria-hidden="true"><img src="assets/portrait.webp" alt="" width="680" height="680"></div>
+    <div class="me me-left" aria-hidden="true"><img src="assets/portrait.webp" alt="" width="680" height="680"></div>
+    <div class="me me-small" aria-hidden="true"><img src="assets/portrait.webp" alt="" width="680" height="680"></div>
   </section>
 
   <p class="intro reveal-el">Organizer, communicator, and strategist &mdash; born, raised, and trained in the East Bay, and very proud of it. These days I run local campaigns, research political and labor data, and build the tools progressive work usually can't afford.</p>
@@ -156,6 +207,273 @@ function initReveal(){
   });
 }
 initReveal();
+
+/* The sticker and the menu words all float, and all follow the same rules:
+   pick one up and it hangs off the pointer on a spring, let go and it flies, spins and
+   bounces off the logo, the wall cutouts, the others and the edges of the screen.
+   Nothing can leave the screen. Once slow, each rights itself and its idle drift resumes.
+   A plain click on a word still follows its link. */
+(function(){
+  var hero=document.querySelector('.hero');
+  var SPRING=130,GRIP=4,AIR_HELD=3,AIR_FREE=.45,BOUNCE=.82,TOP_SPEED=2600;
+  var W=0,H=0,raf=0,last=0,solids=[],bodies=[];
+
+  function turnOf(el){               /* the angle an element's idle animation has it at */
+    var c=getComputedStyle(el),r=parseFloat(c.rotate)||0;
+    var m=c.transform&&c.transform!=='none'?new DOMMatrix(c.transform):null;
+    return r*Math.PI/180+(m?Math.atan2(m.b,m.a):0);
+  }
+  function add(el,face,tilter,o){
+    var b={el:el,face:face,tilter:tilter,x:0,y:0,cx:0,cy:0,bx:0,by:0,vx:0,vy:0,a:0,w:0,tilt:0,
+      awake:false,grab:null,near:false,still:0,dragged:false};
+    for(var k in o)b[k]=o[k];
+    face.draggable=false;
+    bodies.push(b);
+    return b;
+  }
+  var sam=hero.querySelector('.tumble');
+  if(sam)add(sam,sam.querySelector('img'),sam.querySelector('img'),{mass:1,gap:45,roomX:56,roomY:44,slack:0,
+    shape:function(b){            /* five circles from hair to shoes */
+      var s=b.face.offsetHeight||100;b.size=s;b.hx=s*.185;b.hy=s*.5;b.inertia=s*s*.12;
+      b.dots=[[0,-.4*s,.1*s],[0,-.175*s,.15*s],[0,0,.15*s],[0,.175*s,.15*s],[0,.35*s,.15*s]];
+    }});
+  hero.querySelectorAll('.cloud li').forEach(function(li){
+    var link=li.querySelector('a');
+    add(li,link,li,{mass:.4,gap:12,roomX:14,roomY:14,slack:6,
+      shape:function(b){          /* a row of circles along the word */
+        var c=getComputedStyle(link),fs=parseFloat(c.fontSize);
+        b.hx=(link.offsetWidth-2*parseFloat(c.paddingLeft))/2+2;b.hy=fs*.6;b.size=b.hx*2;
+        b.inertia=(b.hx*b.hx+b.hy*b.hy)/3;b.dots=[];
+        var n=Math.max(2,Math.ceil(b.hx/b.hy)),span=b.hx-b.hy;
+        for(var i=0;i<n;i++)b.dots.push([-span+2*span*i/(n-1),0,b.hy]);
+      }});
+  });
+  if(!bodies.length)return;
+
+  /* each wall cutout is a head and shoulders made of circles, as [x, y, radius]
+     fractions of the portrait; the logo is one solid block */
+  var BODY=[[.425,.27,.22],[.45,.5,.12],[.24,.72,.15],[.49,.76,.22],[.74,.72,.15]];
+  function survey(){
+    W=hero.clientWidth;H=hero.clientHeight;solids=[];
+    hero.querySelectorAll('.me').forEach(function(m){
+      var s=m.offsetWidth;
+      if(!s)return;
+      var t=(parseFloat(getComputedStyle(m).getPropertyValue('--r'))||0)*Math.PI/180,c=Math.cos(t),n=Math.sin(t);
+      BODY.forEach(function(q){
+        var u=(q[0]-.5)*s,v=(q[1]-.5)*s;
+        solids.push({x:m.offsetLeft+s/2+u*c-v*n,y:m.offsetTop+s/2+u*n+v*c,hw:0,hh:0,r:q[2]*s});
+      });
+    });
+    var g=hero.querySelector('.logo'),k=g.offsetWidth;
+    if(k)solids.push({x:g.offsetLeft+k*.516,y:g.offsetTop+k*.495,hw:k*.435,hh:k*.343,r:k*.02});
+    bodies.forEach(function(b){b.shape(b);locate(b);});
+  }
+  function locate(b){                /* where it is on screen right now */
+    var h=hero.getBoundingClientRect(),r=b.face.getBoundingClientRect();
+    b.cx=r.left+r.width/2-h.left;b.cy=r.top+r.height/2-h.top;
+    b.bx=b.cx-b.x;b.by=b.cy-b.y;
+    var idle=turnOf(b.tilter);
+    if(b.tilter===b.face)idle-=b.a-b.tilt;   /* leave out the turn we added ourselves */
+    b.a+=idle-b.tilt;b.tilt=idle;
+  }
+  function wake(b){
+    if(b.awake)return;
+    b.el.classList.add('loose');locate(b);
+    b.awake=true;b.vx=b.vy=b.w=b.still=0;
+  }
+  function draw(b){
+    b.x=b.cx-b.bx;b.y=b.cy-b.by;
+    b.el.style.translate=b.x+'px '+b.y+'px';
+    b.face.style.transform='rotate('+(b.a-b.tilt)+'rad)';
+  }
+
+  function lay(b){                   /* its circles, in hero space */
+    var c=Math.cos(b.a),s=Math.sin(b.a);
+    return b.dots.map(function(d){return [b.cx+d[0]*c-d[1]*s,b.cy+d[0]*s+d[1]*c,d[2]];});
+  }
+  function deepest(b,gap){           /* deepest touch with the fixed things */
+    var best=null;
+    lay(b).forEach(function(p){
+      solids.forEach(function(o){
+        var qx=Math.max(o.x-o.hw,Math.min(o.x+o.hw,p[0])),qy=Math.max(o.y-o.hh,Math.min(o.y+o.hh,p[1]));
+        var nx=p[0]-qx,ny=p[1]-qy,d=Math.hypot(nx,ny),deep;
+        if(d>.01){nx/=d;ny/=d;deep=o.r+p[2]+gap-d;}
+        else{                        /* inside the block: leave by the nearest side */
+          var ex=o.hw-Math.abs(p[0]-o.x),ey=o.hh-Math.abs(p[1]-o.y);
+          if(ex<ey){nx=p[0]<o.x?-1:1;ny=0;deep=ex+o.r+p[2]+gap;}else{nx=0;ny=p[1]<o.y?-1:1;deep=ey+o.r+p[2]+gap;}
+        }
+        if(deep>0&&(!best||deep>best.deep))best={deep:deep,nx:nx,ny:ny,rx:p[0]-b.cx-nx*p[2],ry:p[1]-b.cy-ny*p[2]};
+      });
+    });
+    return best;
+  }
+  function meet(a,b,gap){            /* deepest touch between two floaters, pointing at a */
+    if(Math.hypot(a.cx-b.cx,a.cy-b.cy)>Math.hypot(a.hx,a.hy)+Math.hypot(b.hx,b.hy)+gap)return null;
+    var best=null,B=lay(b);
+    lay(a).forEach(function(p){B.forEach(function(q){
+      var nx=p[0]-q[0],ny=p[1]-q[1],d=Math.hypot(nx,ny)||.01,deep=p[2]+q[2]+gap-d;
+      nx/=d;ny/=d;
+      if(deep>0&&(!best||deep>best.deep))best={deep:deep,nx:nx,ny:ny,
+        ax:p[0]-a.cx-nx*p[2],ay:p[1]-a.cy-ny*p[2],bx:q[0]-b.cx+nx*q[2],by:q[1]-b.cy+ny*q[2]};
+    });});
+    return best;
+  }
+  /* one hit at point (rx,ry) from its middle: off-centre hits set it spinning */
+  function knock(b,nx,ny,rx,ry){
+    var into=(b.vx-b.w*ry)*nx+(b.vy+b.w*rx)*ny;
+    if(into>=0)return;
+    var arm=rx*ny-ry*nx,hit=-(1+(into<-40?BOUNCE:0))*into/(1+arm*arm/b.inertia);
+    b.vx+=hit*nx;b.vy+=hit*ny;b.w+=arm*hit/b.inertia;
+  }
+  function clash(a,b){
+    var t=meet(a,b,0);
+    if(!t)return;
+    wake(a);wake(b);
+    var ia=1/a.mass,ib=1/b.mass,sum=ia+ib;
+    a.cx+=t.nx*t.deep*ia/sum;a.cy+=t.ny*t.deep*ia/sum;
+    b.cx-=t.nx*t.deep*ib/sum;b.cy-=t.ny*t.deep*ib/sum;
+    var into=((a.vx-a.w*t.ay)-(b.vx-b.w*t.by))*t.nx+((a.vy+a.w*t.ax)-(b.vy+b.w*t.bx))*t.ny;
+    if(into>=0)return;
+    var p=t.ax*t.ny-t.ay*t.nx,q=t.bx*t.ny-t.by*t.nx;
+    var hit=-(1+(into<-40?BOUNCE:0))*into/(ia*(1+p*p/a.inertia)+ib*(1+q*q/b.inertia));
+    a.vx+=hit*ia*t.nx;a.vy+=hit*ia*t.ny;a.w+=hit*ia*p/a.inertia;
+    b.vx-=hit*ib*t.nx;b.vy-=hit*ib*t.ny;b.w-=hit*ib*q/b.inertia;
+  }
+  function bump(b){
+    for(var k=0;k<3;k++){
+      var t=deepest(b,0);
+      if(!t)return;
+      b.cx+=t.nx*t.deep;b.cy+=t.ny*t.deep;
+      knock(b,t.nx,t.ny,t.rx,t.ry);
+    }
+  }
+  /* the edges of the screen, tested against the full outline, so no part of anything
+     ever leaves. Runs last, so it always has the final say. */
+  function reach(b){
+    var c=Math.abs(Math.cos(b.a)),s=Math.abs(Math.sin(b.a));
+    return {x:b.hy*s+b.hx*c,y:b.hy*c+b.hx*s};
+  }
+  function walls(b){
+    var e=reach(b);
+    if(b.cx<e.x)edge(b,1,0,e.x-b.cx);else if(b.cx>W-e.x)edge(b,-1,0,b.cx-W+e.x);
+    if(b.cy<e.y)edge(b,0,1,e.y-b.cy);else if(b.cy>H-e.y)edge(b,0,-1,b.cy-H+e.y);
+  }
+  function edge(b,nx,ny,deep){
+    var c=Math.cos(b.a),s=Math.sin(b.a),far=-1e9,p=null;
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){
+      var u=q[0]*b.hx,v=q[1]*b.hy,X=u*c-v*s,Y=u*s+v*c,d=-(X*nx+Y*ny);
+      if(d>far){far=d;p={x:X,y:Y};}
+    });
+    b.cx+=nx*deep;b.cy+=ny*deep;
+    knock(b,nx,ny,p.x,p.y);
+  }
+
+  function lean(b){var d=b.a-b.tilt;return Math.atan2(Math.sin(d),Math.cos(d));}
+  function push(b,dt,h){
+    if(b.grab){
+      var g=b.grab,c=Math.cos(b.a),s=Math.sin(b.a);
+      var rx=g.gx*c-g.gy*s,ry=g.gx*s+g.gy*c;
+      var fx=SPRING*(g.px-h.left-b.cx-rx)-GRIP*(b.vx-b.w*ry);
+      var fy=SPRING*(g.py-h.top-b.cy-ry)-GRIP*(b.vy+b.w*rx);
+      b.vx+=(fx-AIR_HELD*b.vx)*dt;b.vy+=(fy-AIR_HELD*b.vy)*dt;
+      b.w+=((rx*fy-ry*fx)/b.inertia-1.2*b.w)*dt;
+      b.near=false;
+    }else{
+      var calm=Math.max(0,1-Math.hypot(b.vx,b.vy)/140);
+      b.vx-=AIR_FREE*b.vx*dt;b.vy-=AIR_FREE*b.vy*dt;
+      b.w-=((.35+2.2*calm)*b.w+5*calm*lean(b))*dt;
+      /* slow and close to something: ease away, so the idle drift has room */
+      b.near=b.rim=false;
+      if(calm>.5){
+        var away=function(t){if(t){b.near=true;b.vx+=t.nx*60*dt;b.vy+=t.ny*60*dt;}};
+        away(deepest(b,b.gap));
+        bodies.forEach(function(o){if(o!==b)away(meet(b,o,Math.max(b.gap,o.gap)/2));});
+        var e=reach(b);
+        var px=b.cx<e.x+b.roomX?1:b.cx>W-e.x-b.roomX?-1:0,py=b.cy<e.y+b.roomY?1:b.cy>H-e.y-b.roomY?-1:0;
+        if(px||py){b.rim=true;b.vx+=px*90*dt;b.vy+=py*90*dt;}
+      }
+    }
+    var v=Math.hypot(b.vx,b.vy);
+    if(v>TOP_SPEED){b.vx*=TOP_SPEED/v;b.vy*=TOP_SPEED/v;}
+    b.w=Math.max(-22,Math.min(22,b.w));
+    b.cx+=b.vx*dt;b.cy+=b.vy*dt;b.a+=b.w*dt;
+  }
+  function settle(){
+    for(var i=0;i<bodies.length;i++)for(var j=i+1;j<bodies.length;j++)
+      if(bodies[i].awake||bodies[j].awake)clash(bodies[i],bodies[j]);
+    bodies.forEach(function(b){if(b.awake){bump(b);walls(b);}});
+  }
+  function frame(now){
+    var t=Math.min(.04,Math.max(0,(now-last)/1000)),n=Math.max(1,Math.ceil(t*200)),busy=false;
+    last=now;
+    var h=hero.getBoundingClientRect();
+    bodies.forEach(function(b){if(!b.awake)locate(b);});
+    for(var i=0;i<n;i++){
+      bodies.forEach(function(b){if(b.awake)push(b,t/n,h);});
+      settle();
+    }
+    bodies.forEach(function(b){
+      if(!b.awake)return;
+      var v=Math.hypot(b.vx,b.vy);
+      b.still=!b.grab&&v<30?b.still+t:0;
+      if(!b.grab&&!b.rim&&(!b.near||b.still>6)&&v<10&&Math.abs(b.w)<.04&&Math.abs(lean(b))<.02){
+        b.vx=b.vy=b.w=0;b.a=b.tilt;b.awake=false;draw(b);b.el.classList.remove('loose');
+      }else{draw(b);busy=true;}
+    });
+    raf=busy?requestAnimationFrame(frame):0;
+  }
+
+  function lift(b,e,x,y){
+    survey();wake(b);
+    b.el.classList.add('held');
+    var h=hero.getBoundingClientRect();
+    var dx=x-h.left-b.cx,dy=y-h.top-b.cy,c=Math.cos(b.a),s=Math.sin(b.a);
+    b.grab={px:e.clientX,py:e.clientY,dx:dx,dy:dy,gx:dx*c+dy*s,gy:dy*c-dx*s};
+    /* held dead centre he would never swing, so the grip slides up to his chest */
+    if(b.el===sam&&Math.hypot(b.grab.gx,b.grab.gy)<b.size*.2)b.grab.gy=-b.size*.2;
+    try{b.el.setPointerCapture(e.pointerId);}catch(err){}
+    if(!reduce&&!raf){last=performance.now();raf=requestAnimationFrame(frame);}
+  }
+  bodies.forEach(function(b){
+    var press=null;
+    b.el.addEventListener('dragstart',function(e){e.preventDefault();});
+    b.el.addEventListener('pointerdown',function(e){
+      if(press||e.button!==0)return;
+      press={id:e.pointerId,x:e.clientX,y:e.clientY};b.dragged=false;
+      if(!b.slack){e.preventDefault();lift(b,e,e.clientX,e.clientY);}
+    });
+    window.addEventListener('pointermove',function(e){
+      if(!press||e.pointerId!==press.id)return;
+      if(!b.grab){                   /* a word only comes loose once you really pull it */
+        if(Math.hypot(e.clientX-press.x,e.clientY-press.y)<b.slack)return;
+        b.dragged=true;lift(b,e,press.x,press.y);
+      }
+      b.grab.px=e.clientX;b.grab.py=e.clientY;
+      if(reduce){
+        var h=hero.getBoundingClientRect();
+        b.cx=e.clientX-h.left-b.grab.dx;b.cy=e.clientY-h.top-b.grab.dy;bump(b);walls(b);b.vx=b.vy=b.w=0;draw(b);
+      }
+    });
+    function drop(e){
+      if(!press||e.pointerId!==press.id)return;
+      press=null;
+      if(!b.grab)return;
+      b.grab=null;b.el.classList.remove('held');
+      if(reduce){b.awake=false;b.el.classList.remove('loose');}
+    }
+    window.addEventListener('pointerup',drop);window.addEventListener('pointercancel',drop);
+    b.el.addEventListener('lostpointercapture',drop);
+    b.el.addEventListener('click',function(e){
+      if(b.dragged&&e.detail){e.preventDefault();e.stopPropagation();}
+      b.dragged=false;
+    },true);
+  });
+  window.addEventListener('resize',function(){
+    if(!raf&&!bodies.some(function(b){return b.x||b.y;}))return;
+    survey();
+    bodies.forEach(function(b){if(b.awake||b.x||b.y){bump(b);walls(b);if(!b.awake)b.vx=b.vy=b.w=0,b.a=b.tilt;draw(b);}});
+  });
+})();
 </script>
 <script data-goatcounter="https://samkp.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
