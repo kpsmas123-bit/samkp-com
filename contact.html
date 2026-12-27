@@ -1,0 +1,331 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact — Sam Kaplan Pettus</title>
+<link rel="canonical" href="https://samkp.com/contact.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Contact — Sam Kaplan Pettus">
+<meta property="og:url" content="https://samkp.com/contact.html">
+<meta property="og:image" content="https://samkp.com/assets/og-image.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/header.css">
+<script src="assets/header.js" defer></script>
+<style>
+/* contact only - the shared layer lives in assets/site.css */
+body{overflow-x:clip;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+main{position:relative;flex:1 0 auto;min-height:380px}
+/* the addresses are three soap bubbles adrift behind the game: airplanes fly over them. See the end of the page */
+.ways{--d:clamp(148px,15vw,196px);list-style:none;margin:0;padding:0}
+.ways li{position:absolute;width:var(--d);height:var(--d);z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--d)*.03);border-radius:50%;text-align:center;
+  background:radial-gradient(circle at 30% 24%,rgba(255,250,235,.34),rgba(255,250,235,.07) 24%,rgba(255,250,235,0) 46%),radial-gradient(circle at 72% 80%,rgba(255,214,140,.2),rgba(255,214,140,0) 34%),radial-gradient(circle,rgba(90,24,4,.1) 60%,rgba(255,240,210,.17) 100%);
+  box-shadow:inset 0 0 0 1.2px rgba(255,246,224,.5),inset -5px -7px 16px rgba(255,236,196,.2),0 8px 18px rgba(50,16,0,.13)}
+.ways li:nth-child(1){left:35%;top:7%}
+.ways li:nth-child(2){left:53%;top:35%}
+.ways li:nth-child(3){left:37%;top:63%}
+.afloat li{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;will-change:transform}
+.afloat li.held,.afloat li.held a{cursor:grabbing}
+.ways h2,.ways a{font-family:'Courier Prime','Courier New',Courier,monospace;font-weight:700}
+.ways h2{color:var(--accent);font-size:calc(var(--d)*.125);line-height:1.1;text-shadow:var(--sh) var(--sh) 0 var(--sh-color)}
+.ways a{width:calc(var(--d)*.87);color:#FFF9E8;font-size:calc(var(--d)*.0855);line-height:1.35;text-decoration:none}
+.ways a::after{content:"";position:absolute;inset:0;border-radius:50%}   /* the whole bubble is the link */
+.ways a:hover{color:var(--gold)}
+.ways a:focus-visible{outline:0}.ways a:focus-visible::after{outline:2px solid var(--gold);outline-offset:4px}
+/* the airplane game, drawn in pencil straight onto the paper */
+.game{position:absolute;inset:0;z-index:2;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke:#1B2A20;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.game .faint{stroke-width:.8;opacity:.65}
+#sling,#tally{filter:url(#pencil);opacity:.88}
+#mailbox{filter:drop-shadow(0 5px 5px rgba(40,14,0,.34))}
+#band,#band2{opacity:.8}
+/* the airplane can be pulled up beside the header, so the header's empty sides let the pointer through */
+.top{pointer-events:none}.top>*{pointer-events:auto}
+.game .paper{fill:var(--cream)}
+.game .fold{fill:#CDBF98}
+.game .trail{stroke:var(--cream);stroke-width:2.2;stroke-dasharray:9 9;transition:opacity .6s}
+.game .trail.old{opacity:.3}
+.game .flag{transform:rotate(-91deg);transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+.game .up .flag{transform:none}
+.game .up .box{animation:rattle .4s ease-out}
+@keyframes rattle{25%{transform:translate(4px,0) rotate(1.6deg)}60%{transform:translate(-2px,0) rotate(-1deg)}}
+.shoot{position:absolute;left:-32px;top:-32px;width:64px;height:64px;z-index:3;padding:0;border:0;border-radius:50%;background:none;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.shoot.held{cursor:grabbing}
+.shoot.empty{pointer-events:none}
+.shoot:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.game .up .box{animation:none}.game .flag{transition:none}}
+@media(max-width:760px){
+  main{min-height:550px}
+  .ways li:nth-child(1){left:6%;top:5%}
+  .ways li:nth-child(2){left:auto;right:7%;top:35%}
+  .ways li:nth-child(3){left:auto;right:12%;top:auto;bottom:6%}
+}
+</style></head>
+<body class="field">
+<header class="top">
+  <a id="mark" href="index.html" draggable="false"><img draggable="false" src="assets/logo-wordmark.webp" alt="SamKP.com, home" width="480" height="122"></a>
+  <nav class="quiet" aria-label="samkp.com"><a href="portfolio.html">Portfolio</a><a href="resume.html">Resume</a><a aria-current="page" href="contact.html">Contact</a></nav>
+</header>
+<main>
+  <h1 class="sr-only">Contact</h1>
+  <svg class="game" id="game" aria-hidden="true">
+    <defs><g id="plane">
+      <path class="fold" d="M26 0L-12 1L-16 13L-3 5Z"/>
+      <path class="paper" d="M26 0L-24 -15L-12 1Z"/>
+      <path class="faint" d="M27 -1L-23 -17M25 1L-13 2M-25 -13L-11 2M-17 12L-2 5"/>
+    </g>
+    <filter id="pencil" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4" result="wave"/>
+      <feDisplacementMap in="SourceGraphic" in2="wave" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="line"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="9"/>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.6 0 0 0 -1" result="grain"/>
+      <feComposite in="line" in2="grain" operator="in"/>
+    </filter></defs>
+    <g id="trails"></g>
+    <!-- the mailbox: photographs of a real one, painted seafoam, on a driftwood post. 0,0 is the middle of its mouth -->
+    <g id="mailbox">
+      <svg id="post" x="-58" y="38" width="31.2" height="200"><image href="assets/contact-post.webp" width="31.2" height="392"/><image href="assets/contact-post.webp" y="391" width="31.2" height="392"/></svg>
+      <g class="box">
+        <image href="assets/contact-mailbox.webp" x="-108.6" y="-52.3" width="143.1" height="140.3"/>
+        <g transform="translate(-49.8 -2.6)"><g class="flag"><image href="assets/contact-flag.webp" x="-5.6" y="-64.1" width="17.9" height="66.4" transform="scale(-1 1)"/></g></g>
+      </g>
+    </g>
+    <path id="tally"/>
+    <g id="sling">
+      <path d="M-6 112C-4 90 -7 70 -5 56C-8 44 -24 30 -23 2L-15 0C-14 22 -4 34 1 40C8 32 16 20 16 -3L24 -4C25 26 9 42 6 56C5 74 8 92 7 112"/>
+      <path class="faint" d="M-4 113C-6 88 -4 72 -6 55C-11 43 -25 27 -21 1M-14 1C-12 24 -3 33 2 41C10 30 14 18 17 -2M25 -3C23 27 8 44 7 57C7 76 5 94 6 113"/>
+      <path class="faint" d="M-3 104L4 97M-3 92L4 84M-3 79L4 71M-3 66L4 58M-30 113C-16 110 -10 114 0 112C12 110 18 114 32 111"/>
+    </g>
+    <path id="band"/><path id="band2" class="faint"/>
+    <g id="planes"></g>
+  </svg>
+  <ul class="ways">
+    <li><h2 class="hf">Projects</h2><a href="mailto:sam@civicvoicepartners.com">sam@civicvoice<wbr>partners.com</a></li>
+    <li><h2 class="hf">Personal</h2><a href="mailto:sam.kp.tree@gmail.com">sam.kp.tree<wbr>@gmail.com</a></li>
+  </ul>
+  <button type="button" class="shoot" id="shoot" aria-label="Paper airplane. Pull back and let go, or aim with the arrow keys and press Enter, to land it in the mailbox."></button>
+  <p class="sr-only" id="called" role="status"></p>
+</main>
+<script>
+/* the three addresses are bubbles, each drifting slowly around its own spot. Thrown, one bounces off the edges of the
+   page and the others, then slows down and drifts wherever it stopped. x and y are centres; hx and hy its place in the layout. */
+(function(){
+  var DRAG=1.8,FAST=1800,BOUNCE=.88,SLACK=6;
+  var main=document.querySelector('main'),list=document.querySelector('.ways'),still=matchMedia('(prefers-reduced-motion: reduce)');
+  var W=0,H=0,last=0,clock=0,DRIFT=15;
+  var all=[].map.call(list.children,function(el,i){
+    return {n:i,el:el,x:0,y:0,hx:0,hy:0,vx:0,vy:0,a:0,va:0,go:0,w:0,h:0,over:false,press:null,grab:null,dragged:false};
+  });
+  list.classList.add('afloat');
+  function survey(){
+    W=main.clientWidth;H=main.clientHeight;
+    all.forEach(function(b){
+      b.w=b.el.offsetWidth/2;b.h=b.el.offsetHeight/2;
+      var x=b.el.offsetLeft+b.w,y=b.el.offsetTop+b.h;
+      b.x+=x-b.hx;b.y+=y-b.hy;b.hx=x;b.hy=y;
+    });
+    game.place();
+  }
+  function reach(b){b.rx=b.w;b.ry=b.h;}
+  function walls(b){
+    reach(b);
+    if(b.rx*2>=W)b.x=W/2;
+    else if(b.x<b.rx){b.x=b.rx;if(b.vx<0){b.va-=b.vy*.001;b.vx*=-BOUNCE;}}
+    else if(b.x>W-b.rx){b.x=W-b.rx;if(b.vx>0){b.va+=b.vy*.001;b.vx*=-BOUNCE;}}
+    if(b.ry*2>=H)b.y=H/2;
+    else if(b.y<b.ry){b.y=b.ry;if(b.vy<0){b.va+=b.vx*.001;b.vy*=-BOUNCE;}}
+    else if(b.y>H-b.ry){b.y=H-b.ry;if(b.vy>0){b.va-=b.vx*.001;b.vy*=-BOUNCE;}}
+  }
+  function meet(p,q){                /* two round things touch */
+    var dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||.01,deep=p.w+q.w-d;
+    if(deep<=0)return;
+    var nx=dx/d,ny=dy/d,pm=p.grab?0:1,qm=q.grab?0:1,sum=pm+qm;if(!sum)return;
+    p.x-=nx*deep*pm/sum;p.y-=ny*deep*pm/sum;q.x+=nx*deep*qm/sum;q.y+=ny*deep*qm/sum;
+    var into=(q.vx-p.vx)*nx+(q.vy-p.vy)*ny;if(into>=0)return;
+    var hit=-(1+BOUNCE)*into/sum;
+    p.vx-=nx*hit*pm;p.vy-=ny*hit*pm;q.vx+=nx*hit*qm;q.vy+=ny*hit*qm;
+  }
+  function move(b,dt){
+    if(b.grab){b.vx=(b.grab.x-b.x)*14;b.vy=(b.grab.y-b.y)*14;}
+    else if(!still.matches&&!b.over){b.vx+=DRIFT*Math.cos(clock*.62+b.n*2.1)*dt;b.vy+=DRIFT*Math.sin(clock*.83+b.n*1.7)*dt;}
+    var s=Math.hypot(b.vx,b.vy);
+    if(s>.01)b.go=Math.atan2(b.vy,b.vx);
+    if(!b.grab){
+      var stop=still.matches||((b.over||b.el.querySelector(':focus-visible'))&&s<160);
+      s*=Math.exp(-(stop?7:DRAG)*dt);
+    }
+    s=Math.min(FAST,s);
+    b.vx=Math.cos(b.go)*s;b.vy=Math.sin(b.go)*s;
+    b.va+=(-7*b.a-1.6*b.va+(b.grab?b.vx*.004:0))*dt;
+    b.x+=b.vx*dt;b.y+=b.vy*dt;b.a=Math.max(-.3,Math.min(.3,b.a+b.va*dt));
+  }
+  function draw(b){b.el.style.transform='translate('+(b.x-b.hx).toFixed(2)+'px,'+(b.y-b.hy).toFixed(2)+'px) rotate('+b.a.toFixed(4)+'rad)';}
+  function frame(now){
+    var t=Math.min(.034,Math.max(0,(now-last)/1000));last=now;clock+=t;
+    for(var i=0;i<2;i++){
+      all.forEach(function(b){move(b,t/2);walls(b);});
+      for(var j=0;j<all.length;j++)for(var k=j+1;k<all.length;k++)meet(all[j],all[k]);
+      all.forEach(walls);
+    }
+    all.forEach(draw);game.step(t);requestAnimationFrame(frame);
+  }
+  all.forEach(function(b){
+    var el=b.el;
+    function drop(e){
+      if(!b.press||e.pointerId!==b.press.id)return;
+      b.press=b.grab=null;el.classList.remove('held');
+      if(still.matches)b.vx=b.vy=0;
+    }
+    el.addEventListener('dragstart',function(e){e.preventDefault();});
+    el.addEventListener('pointerenter',function(e){b.over=e.pointerType==='mouse';});
+    el.addEventListener('pointerleave',function(){b.over=false;});
+    el.addEventListener('pointerdown',function(e){
+      if(b.press||e.button!==0)return;
+      b.press={id:e.pointerId,x:e.clientX,y:e.clientY};b.dragged=false;
+    });
+    addEventListener('pointermove',function(e){
+      if(!b.press||e.pointerId!==b.press.id)return;
+      var o=main.getBoundingClientRect(),x=e.clientX-o.left,y=e.clientY-o.top;
+      if(!b.grab){
+        if(Math.hypot(e.clientX-b.press.x,e.clientY-b.press.y)<SLACK)return;
+        b.dragged=true;b.grab={dx:x-b.x,dy:y-b.y};el.classList.add('held');
+        try{el.setPointerCapture(e.pointerId);}catch(err){}
+      }
+      b.grab.x=x-b.grab.dx;b.grab.y=y-b.grab.dy;
+    });
+    addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+    el.addEventListener('click',function(e){if(b.dragged&&e.detail)e.preventDefault();b.dragged=false;},true);
+  });
+  /* the game: pull the airplane back, let go, and land it in the mailbox. The bubbles only sway as it flies past.
+     A miss drops to the bottom of the page and the slingshot loads another. */
+  var game=(function(){
+    var PULL=420,LITTER=7;
+    function id(n){return document.getElementById(n);}
+    var btn=id('shoot'),box=id('mailbox');
+    var k=1,floor=0,sky=0,S={x:0,y:0,R:1},M={x:0,y:0};
+    var cur=null,wait=0,pull={x:0,y:0},grab=null,fly=null,falling=[],litter=[],inside=[],trail=null,old=null,score=0;
+    function sheet(){
+      var u=document.createElementNS('http://www.w3.org/2000/svg','use');
+      u.setAttribute('href','#plane');id('planes').appendChild(u);return u;
+    }
+    function put(p,size){p.el.setAttribute('transform','translate('+p.x.toFixed(1)+' '+p.y.toFixed(1)+') rotate('+(p.a*57.2958).toFixed(1)+') scale('+(k*(size||1)).toFixed(3)+' '+(k*(size||1)*(p.up||1)).toFixed(3)+')');}   /* up: -1 keeps it right way up when it points left */
+    function sling(){
+      var tx=S.x,ty=S.y+12*k;
+      if(cur){
+        var far=Math.hypot(pull.x,pull.y);
+        cur.x=S.x+pull.x;cur.y=S.y+pull.y;cur.a=far>4?Math.atan2(-pull.y,-pull.x):Math.PI+.3;cur.up=Math.cos(cur.a)<0?-1:1;put(cur);
+        tx=cur.x-13*k*Math.cos(cur.a);ty=cur.y-13*k*Math.sin(cur.a);
+        btn.style.transform='translate('+cur.x+'px,'+cur.y+'px)';
+      }
+      var l=[S.x-19*k,S.y+k],r=[S.x+20*k,S.y-3*k];
+      id('band').setAttribute('d','M'+l+'L'+tx+' '+ty+'L'+r);
+      id('band2').setAttribute('d','M'+l[0]+' '+(l[1]+4*k)+'L'+tx+' '+(ty+2)+'L'+r[0]+' '+(r[1]+4*k));
+    }
+    function place(){
+      var small=W<760;k=small?.72:1;floor=H-12;sky=-main.offsetTop;   /* sky: the top of the page */
+      S.x=W-(small?66:Math.max(100,W*.13));S.y=small?24:Math.max(70,Math.min(H*.3,floor-130));S.R=Math.min(105,W-S.x-16);
+      M.x=small?86:Math.max(140,W*.13);M.y=small?floor-92:Math.min(floor-150*k,H*.68);
+      id('sling').setAttribute('transform','translate('+S.x+' '+S.y+') scale('+k+')');
+      box.setAttribute('transform','translate('+M.x+' '+M.y+') scale('+k+')');
+      id('tally').setAttribute('transform','translate('+(M.x-62*k)+' '+(M.y-12*k)+') scale('+k+')');
+      var g=(floor-M.y)/k;
+      id('post').setAttribute('height',Math.max(1,g-38));
+      litter.forEach(function(p){p.y=floor-7*k;p.x=Math.min(W-20,p.x);put(p);});
+      sling();
+    }
+    function load(){cur={el:sheet(),x:0,y:0,a:0};pull.x=pull.y=0;btn.classList.remove('empty');sling();}
+    function aim(x,y){
+      var d=Math.hypot(x,y),f=d>S.R?S.R/d:1;
+      pull.x=x*f;pull.y=Math.max(sky+14-S.y,Math.min(y*f,floor-8-S.y));sling();
+    }
+    function fire(){
+      if(!cur)return;
+      var d=Math.hypot(pull.x,pull.y);
+      if(d<12){pull.x=pull.y=0;sling();return;}
+      var v=Math.sqrt(PULL*Math.max(W,320)*(W<760?.8:2.2))*d/S.R;
+      fly=cur;cur=null;fly.vx=-pull.x/d*v;fly.vy=-pull.y/d*v;
+      btn.classList.add('empty');box.classList.remove('up');
+      if(old)old.remove();
+      old=trail;if(old)old.setAttribute('class','trail old');
+      trail=document.createElementNS('http://www.w3.org/2000/svg','path');trail.setAttribute('class','trail');id('trails').appendChild(trail);
+      fly.d='M'+fly.x.toFixed(1)+' '+fly.y.toFixed(1);fly.px=fly.x;fly.py=fly.y;
+      sling();
+    }
+    function miss(){
+      fly.vx*=-.2;fly.vy*=.15;fly.w=(fly.vx<0?-1:1)*(2+Math.random()*3);
+      falling.push(fly);fly=null;wait=.7;id('called').textContent='Missed. A new airplane is ready.';
+    }
+    function land(){
+      fly.t=0;inside.push(fly);fly=null;wait=.9;score++;
+      box.classList.add('up');id('called').textContent='In the mailbox. '+score+' landed.';
+      var d='';
+      for(var i=0;i<Math.min(score,30);i++){
+        var n=i%5,x=(i%10>4?44:0)+n*7,y=-52-Math.floor(i/10)*24;
+        d+=n<4?'M'+x+' '+y+'L'+(x+(i%3)-1)+' '+(y-16):'M'+(x-32)+' '+(y-3)+'L'+(x-2)+' '+(y-14);
+      }
+      id('tally').setAttribute('d',d);
+    }
+    function soar(dt){
+      var p=fly,was=p.x+22*k*Math.cos(p.a);
+      p.vy+=PULL*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a=Math.atan2(p.vy,p.vx);
+      var nx=p.x+22*k*Math.cos(p.a),ny=p.y+22*k*Math.sin(p.a),off=Math.abs(ny-M.y);
+      if(p.vx<0&&was>M.x&&nx<=M.x&&off<(W<760?50:36)*k)return land();
+      var tap=nx<M.x&&nx>M.x-108*k&&off<41*k,hit=tap||nx<2||nx>W-2||ny<sky-220||ny>floor;
+      all.forEach(function(b){if(!b.grab&&Math.hypot(p.x-b.x,p.y-b.y)<b.w){b.vx+=p.vx*dt*.7;b.vy+=p.vy*dt*.7;}});   /* the wind of it */
+      if(tap)box.classList.add('up');   /* any knock on the mailbox raises the flag; only a landing scores */
+      if(hit)miss();
+    }
+    function step(t){
+      var n=Math.max(1,Math.ceil(t*240)),p=fly;
+      for(var i=0;i<n&&fly;i++)soar(t/n);
+      if(p){
+        if(Math.hypot(p.x-p.px,p.y-p.py)>5||!fly){p.d+='L'+p.x.toFixed(1)+' '+p.y.toFixed(1);p.px=p.x;p.py=p.y;trail.setAttribute('d',p.d);}
+        put(p);
+      }
+      falling=falling.filter(function(q){
+        q.vy=Math.min(430,q.vy+620*t);q.x=Math.max(20,Math.min(W-20,q.x+q.vx*t));q.y+=q.vy*t;if(!still.matches)q.a+=q.w*t;
+        var down=q.y>=floor-7*k;
+        if(down){
+          q.y=floor-7*k;q.a=(Math.cos(q.a)<0?Math.PI:0)+(Math.random()-.5)*.3;q.up=Math.cos(q.a)<0?-1:1;litter.push(q);
+          if(litter.length>LITTER)litter.shift().el.remove();
+        }
+        put(q);return !down;
+      });
+      inside=inside.filter(function(q){
+        q.t+=t/.28;if(q.t>=1){q.el.remove();return false;}
+        q.x+=(M.x-30*k-q.x)*Math.min(1,t*9);q.y+=(M.y-q.y)*Math.min(1,t*9);q.el.style.opacity=1-q.t;put(q,1-.6*q.t);return true;
+      });
+      if(!cur&&!fly){wait-=t;if(wait<=0)load();}
+    }
+    btn.addEventListener('pointerdown',function(e){
+      if(grab||!cur||e.button!==0)return;
+      grab={id:e.pointerId,x:e.clientX-pull.x,y:e.clientY-pull.y};btn.classList.add('held');
+      try{btn.setPointerCapture(e.pointerId);}catch(err){}
+    });
+    btn.addEventListener('pointermove',function(e){if(grab&&cur&&e.pointerId===grab.id)aim(e.clientX-grab.x,e.clientY-grab.y);});
+    function let_go(e,shot){
+      if(!grab||e.pointerId!==grab.id)return;
+      grab=null;btn.classList.remove('held');
+      if(shot)fire();else{pull.x=pull.y=0;sling();}
+    }
+    btn.addEventListener('pointerup',function(e){let_go(e,true);});
+    btn.addEventListener('pointercancel',function(e){let_go(e,false);});
+    btn.addEventListener('keydown',function(e){
+      var q={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,-6],ArrowDown:[0,6]}[e.key];
+      if(!q||!cur||grab)return;
+      e.preventDefault();
+      if(!pull.x&&!pull.y)aim(S.R*.6,0);else aim(pull.x+q[0],pull.y+q[1]);
+    });
+    btn.addEventListener('click',function(e){
+      if(e.detail||!cur)return;       /* keyboard and screen readers only: a drag has already fired */
+      if(!pull.x&&!pull.y)aim(S.R*.6,0);
+      fire();
+    });
+    return {place:place,step:step};
+  })();
+  survey();
+  var watch=new ResizeObserver(survey);watch.observe(main);all.forEach(function(b){watch.observe(b.el);});
+  all.forEach(function(b){walls(b);draw(b);});
+  requestAnimationFrame(function(now){last=now;frame(now);});
+})();
+</script>
+</body></html>

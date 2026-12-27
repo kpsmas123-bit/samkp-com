@@ -9,12 +9,14 @@
 <meta property="og:url" content="https://samkp.com/consulting.html">
 <meta property="og:image" content="https://samkp.com/assets/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@500;600;700;800&family=Archivo:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/header.css">
+<script src="assets/header.js" defer></script>
 <style>
 /* consulting only - the shared layer lives in assets/site.css */
 :root{ --strip-h:160px; }
@@ -24,7 +26,7 @@ html{scroll-snap-type:y proximity}
 body{-webkit-font-smoothing:antialiased;background:var(--field)}
 
 /* ---- two snap panels ---- */
-nav{scroll-snap-align:start}
+.top{scroll-snap-align:start}
 .panel{position:relative;min-height:100vh;scroll-snap-align:start}
 .panel-consult{scroll-snap-align:none}
 .panel > *{position:relative;z-index:1}
@@ -182,8 +184,6 @@ nav{scroll-snap-align:start}
 @media(prefers-reduced-motion:reduce){.f-flip .flip-inner{transition:none}.lb-overlay{transition:none}}
 @media(max-width:640px){
   html{scroll-snap-type:none}
-  /* translucent over the panel, unlike the solid bar elsewhere */
-  nav{background:rgba(198,87,42,0.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
   .panel-consult .wrap{padding:0 20px;padding-bottom:40px}
   .panel-consult .cards{grid-template-columns:1fr}
   .panel-consult .card{padding:20px 22px}
@@ -215,7 +215,10 @@ nav{scroll-snap-align:start}
 <h1 class="sr-only">Consulting and campaign work — Sam Kaplan Pettus</h1>
 
 <section class="panel panel-consult field-panel" id="consulting">
-  <nav aria-label="samkp.com"><a class="brand" href="/"><img src="/assets/logo-wordmark.webp" alt="SamKP.com" width="480" height="122"></a><ul><li><a href="/">Home</a></li><li><a aria-current="page" href="/consulting.html">Consulting</a></li><li><a href="/resume.html">Resume</a></li><li><a href="/precinct-map.html"><span class="nav-long">Precinct </span>map</a></li><li><a href="/d1/">D1</a></li></ul></nav>
+  <header class="top">
+    <a id="mark" href="index.html" draggable="false"><img draggable="false" src="assets/logo-wordmark.webp" alt="SamKP.com, home" width="480" height="122"></a>
+    <nav class="quiet" aria-label="samkp.com"><a href="portfolio.html">Portfolio</a><a href="resume.html">Resume</a><a href="contact.html">Contact</a></nav>
+  </header>
   <div class="wrap">
 
     <h2 class="hf reveal-el">The work I do...</h2>
@@ -448,6 +451,4 @@ document.querySelectorAll('.coalition').forEach(function(coal){
   coal.appendChild(btn);
 });
 </script>
-<script data-goatcounter="https://samkp.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
 </body></html>

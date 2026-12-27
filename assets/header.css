@@ -1,0 +1,33 @@
+/* the standard header: the wordmark adrift over a quiet row of words. Goes with header.js.
+   Matches the header on every page; link it after site.css. */
+.top{position:relative;z-index:71;width:100%;display:flex;flex-direction:column;align-items:center;gap:26px;max-width:1320px;margin:0 auto;padding:34px 40px 10px}
+.top img{display:block;height:52px;width:auto;transform:rotate(-1.4deg)}
+.top :focus-visible{outline:2px solid var(--gold);outline-offset:5px}
+nav.quiet{display:flex;width:auto;margin:0;padding:0;gap:26px;position:static;z-index:auto;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+nav.quiet a{font:600 17px/1.4 var(--body-font),Georgia,serif;letter-spacing:0;text-transform:none;opacity:1;padding:8px 0;min-height:0;display:block;animation:bobbing 6.5s ease-in-out infinite alternate}
+nav.quiet a:hover{color:var(--gold)}
+nav.quiet a[aria-current=page]::after{bottom:4px;height:1px}
+nav.quiet a:nth-child(2){animation-name:bobbing2;animation-duration:8s}
+nav.quiet a:nth-child(3){animation-duration:7.2s}
+nav.quiet a:nth-child(4){animation-name:bobbing2;animation-duration:9s}
+nav.quiet a:hover,nav.quiet a:focus-visible{animation-play-state:paused}
+#mark{display:block;position:relative;z-index:2;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;animation:adrift 7.5s ease-in-out infinite alternate}
+#mark:hover,#mark:focus-visible,#mark.loose{animation-play-state:paused}
+#mark.held{cursor:grabbing}
+@keyframes adrift{from{transform:translate(0,0) rotate(0)}to{transform:translate(8px,-7px) rotate(1.4deg)}}
+@keyframes bobbing{from{transform:none}to{transform:translate(3px,-5px) rotate(-1deg)}}
+@keyframes bobbing2{from{transform:none}to{transform:translate(-3px,5px) rotate(1deg)}}
+@media(max-width:760px){
+  .top{padding:22px 20px 4px;gap:18px}.top img{height:38px}
+  nav.quiet{flex-direction:row;gap:min(2.6vw,18px)}nav.quiet a{font-size:clamp(12px,3.9vw,16px);padding:10px 0;white-space:nowrap}
+}
+/* the way home, once the header has scrolled off or a gallery piece is open */
+.homeward{position:fixed;z-index:72;top:20px;right:44px;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s;animation:roam 14s ease-in-out infinite alternate}
+.homeward img{display:block;width:134px;height:auto;transform:rotate(-1.4deg);filter:drop-shadow(0 4px 9px rgba(20,10,0,.4))}
+.homeward.show,.zoomed .homeward{opacity:1;visibility:visible;transition:opacity .35s,visibility 0s}
+.homeward:hover,.homeward:focus-visible{animation-play-state:paused}
+.homeward:focus-visible{outline:2px solid var(--gold);outline-offset:5px}
+@keyframes roam{0%{transform:none}35%{transform:translate(-12px,5px) rotate(-1.2deg)}70%{transform:translate(6px,8px) rotate(1.2deg)}100%{transform:translate(12px,-3px) rotate(.4deg)}}
+@media(max-width:760px){.homeward{top:12px;right:18px;padding:8px 0}.homeward img{width:96px}}
+@media print{.homeward{display:none}}
+@media(prefers-reduced-motion:reduce){#mark,nav.quiet a,.homeward{animation:none}}

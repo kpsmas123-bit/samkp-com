@@ -1,0 +1,257 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio — Sam Kaplan Pettus</title>
+<link rel="canonical" href="https://samkp.com/portfolio.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Portfolio — Sam Kaplan Pettus">
+<meta property="og:url" content="https://samkp.com/portfolio.html">
+<meta property="og:image" content="https://samkp.com/assets/og-image.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/header.css">
+<link rel="stylesheet" href="assets/gallery.css">
+<script src="assets/header.js" defer></script>
+<style>
+/* the video pieces are a real old television. Opened up close, the player sits in its screen */
+#tube{position:absolute;z-index:11;background:#0a0c0d;opacity:0;transition:opacity .35s;clip-path:polygon(5.9% 4.4%,28.1% 1.2%,50.3% 0%,72.5% .9%,92.5% 3.4%,95.8% 5.2%,97.3% 9.4%,99.1% 29.5%,99.9% 49.8%,99.8% 70.2%,98.8% 88.7%,97.4% 94%,94% 96.3%,71.7% 99.2%,49.4% 100%,27% 98.8%,7% 96%,3.1% 93.5%,1.4% 88.4%,.2% 68%,0% 47.8%,.9% 27.9%,2.4% 10.1%,3.6% 6%)}
+#tube.on{opacity:1}
+#tube iframe{position:absolute;left:1.6%;top:15.6%;width:97.1%;height:68.8%;border:0}
+#tube.link{background:none;opacity:1}
+#tube a{position:absolute;inset:0}
+</style></head>
+<body class="field">
+<script>
+/* the last frame of the trip down, held over the page while the real pieces load */
+var landed=null;
+try{landed=JSON.parse(sessionStorage.getItem('landed'));sessionStorage.removeItem('landed');}catch(e){}
+if(landed&&Date.now()-landed.at<9000&&!location.hash&&Math.abs(landed.w-document.documentElement.clientWidth)<20){
+  document.write('<img id="landed" alt="" decoding="sync" style="position:fixed;left:0;top:0;width:'+landed.w+'px;height:'+landed.h+'px;z-index:90;pointer-events:none;transition:opacity .3s">');
+  document.getElementById('landed').src=landed.pic;
+}
+</script>
+<header class="top">
+  <a id="mark" href="index.html" draggable="false"><img draggable="false" src="assets/logo-wordmark.webp" alt="SamKP.com, home" width="480" height="122"></a>
+  <nav class="quiet" aria-label="samkp.com"><a aria-current="page" href="portfolio.html">Portfolio</a><a href="resume.html">Resume</a><a href="contact.html">Contact</a></nav>
+</header>
+<h1 class="sr-only">Portfolio</h1>
+<main><div class="wall" id="wall"></div></main>
+<p class="end"><a href="mailto:sam.kp.tree@gmail.com">Get in touch</a></p>
+
+<div class="catch" id="catch"></div>
+<aside class="info" id="info" role="dialog" aria-modal="true" aria-labelledby="ihead"><div id="ibody"></div></aside>
+<div class="bar" id="bar"><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button><button type="button" id="close">Close</button></div>
+
+<script src="assets/gallery.js"></script>
+<script>
+var PROJECTS=Gallery.PROJECTS,WINDOWS=Gallery.WINDOWS,BITS=Gallery.BITS,FILM=Gallery.FILM,hang=Gallery.hang;
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+var wall=document.getElementById('wall'),info=document.getElementById('info'),ibody=document.getElementById('ibody'),main=document.querySelector('main');
+var here=null,up=null,pushed=false,phone=matchMedia('(max-width:760px)'),body=document.body;
+function find(l,id){return l.filter(function(p){return p.id===id;})[0];}
+
+Gallery.build(wall);
+/* a window that is a set instead of a frame gets a gallery of its own, laid over the wall */
+WINDOWS.forEach(function(v){
+  if(!v.set)return;
+  v.room=document.createElement('div');v.room.className='room';v.room.innerHTML='<div class="about"></div>';
+  v.bits.forEach(function(p,i){
+    var t=p.el.firstChild,b=document.createElement('span');b.className='bob';b.style.cssText='--t:'+(6.5+i*37%30/10)+'s;--d:0s';
+    b.appendChild(t);p.el.appendChild(b);v.room.appendChild(p.el);
+  });
+  v.room.onclick=function(e){if(e.target===v.room)leave();};
+  body.insertBefore(v.room,document.getElementById('info'));
+});
+/* where everything floats: sizes are hundredths-and-a-bit of a 160 by 90 screen, so nothing is squashed; one column pair on a phone */
+function float(v){
+  var W=v.room.clientWidth,H=innerHeight,u=Math.min(W/160,H/90),y=[0,0],small=phone.matches,about=v.room.firstChild;
+  about.style.width=small?'':Math.max(300,u*38)+'px';
+  if(small)y[0]=y[1]=about.offsetHeight;
+  v.bits.forEach(function(p,i){
+    var s=p.el.style,w=p.at[2]*u,h,x,t;
+    if(small){
+      var c=y[0]<=y[1]?0:1;w=(p.h>p.w*1.5?.27:.43)*W;h=w*p.h/p.w;x=W*(c?.735:.265)-w/2;t=y[c];y[c]+=h+26;
+    }else{h=w*p.h/p.w;x=W*p.at[0]/100-w/2;t=H*p.at[1]/100-h/2;}
+    s.left=x+'px';s.top=t+'px';s.width=w+'px';p.box=[x,t,w,h];
+  });
+  if(small){var end=v.room.querySelector('.end-pad')||v.room.appendChild(document.createElement('i'));end.className='end-pad';end.style.cssText='position:absolute;left:0;width:1px;height:40px;top:'+Math.max(y[0],y[1])+'px';}
+}
+/* bring one piece of a room up close */
+function near(p,room){
+  var vw=document.documentElement.clientWidth,vh=innerHeight,b=p.box;
+  var t=phone.matches?{x:14,y:58,w:vw-28,h:vh*.5-66}:{x:vw*.035,y:vh*.07,w:vw*.58,h:vh*.86};
+  var s=Math.min(t.w/b[2],t.h/b[3],p.w*(p.w<500?2:1.25)/b[2]);
+  p.el.style.transform='translate('+(t.x+t.w/2-b[0]-b[2]/2)+'px,'+(t.y+t.h/2-b[1]-b[3]/2+room.scrollTop)+'px) scale('+s+')';
+}
+/* the set drifts apart into the gallery, and gathers itself up again on the way out */
+var calm=matchMedia('(prefers-reduced-motion: reduce)');
+function drift(v,out){
+  if(calm.matches)return;
+  var c=v.view.getBoundingClientRect(),mid=[c.left+c.width/2,c.top+c.height/2],runs=[];
+  v.bits.forEach(function(p,i){
+    var q=v.set.filter(function(q){return q[0]===p.id;})[0],b=p.box,from;
+    if(q){var w=c.width*q[3]/100,h=w*p.h/p.w;from='translate('+(c.left+c.width*q[1]/100+w/2-b[0]-b[2]/2)+'px,'+(c.top+c.height*q[2]/100+h/2-b[1]-b[3]/2+v.room.scrollTop)+'px) rotate('+q[4]+'deg) scale('+w/b[2]+')';}
+    else from='translate('+(mid[0]-b[0]-b[2]/2)+'px,'+(mid[1]-b[1]-b[3]/2+v.room.scrollTop)+'px) rotate(0deg) scale(.3)';
+    var a={transform:from,opacity:q?1:0},z={transform:'translate(0px,0px) rotate('+p.a+'deg) scale(1)',opacity:1};
+    runs.push(p.el.animate(out?[z,a]:[a,z],{duration:out?650:1050,delay:out||q?0:60+i*30,easing:out?'cubic-bezier(.5,0,.3,1)':'cubic-bezier(.3,.05,.15,1)',fill:out?'both':'backwards'}));
+  });
+  runs.push(v.room.firstChild.animate(out?[{opacity:1},{opacity:0}]:[{opacity:0},{opacity:0,offset:.5},{opacity:1}],{duration:out?250:1100,fill:out?'both':'none'}));
+  return runs;
+}
+function openRoom(v){
+  clearTimeout(v.gone);v.room.getAnimations({subtree:true}).forEach(function(a){if(!a.animationName&&!a.transitionProperty)a.cancel();});
+  v.room.firstChild.innerHTML=blurb(v);v.room.scrollTop=0;v.room.classList.add('open');body.classList.add('inroom');float(v);v.view.style.visibility='hidden';drift(v);
+}
+function closeRoom(v){
+  body.classList.remove('inroom');var runs=drift(v,true);
+  function done(){v.room.classList.remove('open');v.view.style.visibility='';(runs||[]).forEach(function(a){a.cancel();});}
+  if(runs)v.gone=setTimeout(done,650);else done();
+}
+WINDOWS.forEach(function(v){
+  v.btn.onclick=function(){
+    if(!v.go)return enter(v,true);
+    /* the globe goes straight to the map: in place on the site itself, in a new tab anywhere else */
+    if(/(^|\.)samkp\.com$/.test(location.hostname))location.href=v.go;else window.open(v.go,'_blank','noopener');
+  };
+  v.bits.forEach(function(p){p.el.onclick=function(){if(up===p){if(p.back)flip();}else if(here===v)lift(p,true,true);};});
+});
+
+/* the camera: move and scale the whole wall until this thing fills the frame */
+function aim(pic,most){
+  var wr=wall.getBoundingClientRect(),live=wr.width/wall.offsetWidth,r=pic.getBoundingClientRect();
+  var cx=(r.left+r.width/2-wr.left)/live,cy=(r.top+r.height/2-wr.top)/live,w=pic.offsetWidth,h=pic.offsetHeight;
+  var vw=document.documentElement.clientWidth,vh=innerHeight;
+  var box=phone.matches?{x:14,y:58,w:vw-28,h:vh*.5-66}:{x:vw*.035,y:vh*.07,w:vw*.58,h:vh*.86};
+  var s=Math.min(box.w/w,box.h/h,most||99),m=main.getBoundingClientRect(),ox=m.left+wall.offsetLeft,oy=m.top+wall.offsetTop;
+  wall.style.transform='translate('+(box.x+box.w/2-ox-cx*s)+'px,'+(box.y+box.h/2-oy-cy*s)+'px) scale('+s+')';
+}
+function look(){if(here&&here.room){wall.style.transform='';float(here);if(up)near(up,here.room);}else if(up)aim(up.el,/svg$/.test(up.src)?99:up.w*(up.w<500?2:1.25)/up.el.offsetWidth);else if(here)aim(here.box);}
+function flip(){up.el.classList.toggle('over');}
+function thumbs(v,not){
+  var l=v.bits.filter(function(q){return q!==not;}),it=v.paper||(v.room?'gallery':'window');if(v.paper)l.reverse();   /* a stack reads from the top sheet down */
+  return v.bits.length<2?'':'<div class="more">'+(not?'Also in this ':'In this ')+it+'<div>'+l.map(function(q){return '<button type="button" data-go="'+q.id+'" aria-label="'+esc(q.name)+'"><img src="'+q.src+'" alt=""></button>';}).join('')+'</div></div>';
+}
+function blurb(v){
+  var j=PROJECTS[v.id],links=(j.links||[]).map(function(l){return '<a href="'+l[1]+'">'+esc(l[0])+'</a>';});
+  return '<h2>'+esc(v.name)+'</h2><p class="who">'+esc(j.who)+'</p>'+(links.length?'<div class="links">'+links.join('')+'</div>':'')+
+    (j.say?'<p class="say">'+esc(j.say)+'</p>':'')+(j.did?'<ul>'+j.did.map(function(d){return '<li>'+esc(d)+'</li>';}).join('')+'</ul>':'')+
+    (j.with?'<details><summary>The coalition we built</summary>'+j.with.map(function(t){return '<p>'+esc(t)+'</p>';}).join('')+'</details>':'');
+}
+function tell(){
+  var v=here,p=up,h;
+  if(!p){
+    h=blurb(v).replace('<h2>','<h2 id="ihead">')+thumbs(v);
+  }else{
+    h='<h2 id="ihead">'+esc(p.name)+'</h2><p class="who">'+esc(v.name)+'</p><div class="links">'+
+      (p.back?'<button type="button" class="act" id="flip">Flip it over</button>':'')+
+      (p.yt?'<a href="https://www.youtube.com/watch?v='+p.yt+'" target="_blank" rel="noopener">Watch on YouTube</a>':'')+
+      '<button type="button" class="act" id="out">Back to the '+(v.paper||(v.room?'gallery':'window'))+'</button></div>'+(p.yt?'<p class="say">'+FILM+'</p>':'')+thumbs(v,p);
+  }
+  ibody.innerHTML=h;
+  var f=document.getElementById('flip'),o=document.getElementById('out');
+  if(f)f.onclick=flip;if(o)o.onclick=back;
+  document.getElementById('close').textContent=p?'Back':'Close';
+}
+var telling=0;
+function say(wait){
+  info.classList.remove('show');clearTimeout(telling);
+  telling=setTimeout(function(){if(!here)return;tell();if(here.room&&!up)return;info.scrollTop=0;info.classList.add('show');},wait);
+}
+function mark(id,first){try{if(first){location.hash=id;pushed=true;}else history.replaceState(null,'','#'+id);}catch(e){}}
+/* the television: once the camera has stopped, the YouTube player goes into its screen. If the player isn't
+   allowed to load here, the screen becomes a link to the video instead */
+var tube=null,barred=false,settling=0;
+function off(){cancelAnimationFrame(settling);if(tube){tube.remove();tube=null;}}
+function fit(){var r=up.el.getBoundingClientRect(),s=tube.style;s.left=r.left+scrollX+r.width*.102+'px';s.top=r.top+scrollY+r.height*.1184+'px';s.width=r.width*.6713+'px';s.height=r.height*.7155+'px';}
+function settle(then){
+  cancelAnimationFrame(settling);
+  var was='',same=0,p=up;
+  (function wait(){
+    if(up!==p)return;
+    var r=p.el.getBoundingClientRect(),now=[r.left,r.top,r.width].map(function(n){return n.toFixed(1);}).join();
+    same=now===was?same+1:0;was=now;
+    if(same>8)then();else settling=requestAnimationFrame(wait);
+  })();
+}
+function show(play){
+  off();tube=document.createElement('div');tube.id='tube';var watch='https://www.youtube.com/watch?v='+up.yt;
+  if(barred){tube.className='link';tube.innerHTML='<a target="_blank" rel="noopener" href="'+watch+'" aria-label="Watch '+esc(up.name)+' on YouTube"></a>';}
+  else{
+    var f=document.createElement('iframe'),t=tube;f.title=up.name;f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
+    f.src='https://www.youtube-nocookie.com/embed/'+up.yt+'?rel=0&playsinline=1'+(play?'&autoplay=1':'');
+    f.onload=function(){t.classList.add('on');};t.appendChild(f);
+  }
+  body.appendChild(tube);fit();
+}
+document.addEventListener('securitypolicyviolation',function(e){
+  if(!/youtube/.test(e.blockedURI))return;
+  barred=true;if(up&&up.yt)show();
+});
+function drop(){off();if(up){if(here&&here.room)up.el.style.transform='';up.el.classList.remove('up','over');up=null;}body.classList.remove('deep');}
+function enter(v,user){
+  var first=!here;
+  Gallery.unfold(v);
+  drop();
+  if(here){here.el.classList.remove('on');if(here.room&&here!==v)closeRoom(here);}
+  var was=here;here=v;v.el.classList.add('on');body.classList.add('zoomed');if(v.room&&was!==v)openRoom(v);
+  WINDOWS.forEach(function(q){q.btn.tabIndex=-1;q.bits.forEach(function(b){b.el.tabIndex=q===v?0:-1;});});
+  look();
+  say(first?0:300);
+  if(user){mark(v.id,first);if(first)document.getElementById('close').focus({preventScroll:true});}
+}
+function lift(p,user,play){
+  drop();up=p;p.el.classList.add('up');body.classList.add('deep');look();say(250);
+  if(user)mark(p.id,false);
+  if(p.yt)settle(function(){show(play);});
+}
+function back(){drop();look();say(250);mark(here.id,false);}
+function shut(){
+  if(!here)return;
+  var was=here;drop();if(was.room)closeRoom(was);here=null;clearTimeout(telling);
+  was.el.classList.remove('on');body.classList.remove('zoomed');info.classList.remove('show');wall.style.transform='';
+  WINDOWS.forEach(function(q){q.btn.tabIndex=0;q.bits.forEach(function(b){b.el.tabIndex=-1;});});
+  was.btn.focus({preventScroll:true});
+  /* if you wandered to a window further along, come back out in front of it */
+  var m=main.getBoundingClientRect(),y=m.top+wall.offsetTop+was.el.offsetTop,h=was.el.offsetHeight;
+  if(y<0||y+h>innerHeight)scrollTo({top:scrollY+y-Math.max(20,(innerHeight-h)/2),behavior:'instant'});
+}
+function leave(){
+  if(up)return back();
+  if(pushed){pushed=false;try{history.back();}catch(e){}}
+  else try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  shut();
+}
+function hop(n){
+  if(up&&here.paper)n=-n;
+  var l=up?here.bits:WINDOWS,k=l[(l.indexOf(up||here)+n+l.length)%l.length];
+  if(up)lift(k,true);else enter(k,true);
+}
+function read(){
+  var id=location.hash.slice(1),v=find(WINDOWS,id),p=find(BITS,id);
+  if(p){v=find(WINDOWS,p.win);if(here!==v)enter(v);if(up!==p)lift(p);}
+  else if(v){if(here!==v||up)enter(v);}
+  else{pushed=false;shut();}
+}
+document.getElementById('close').onclick=leave;document.getElementById('catch').onclick=leave;
+document.getElementById('prev').onclick=function(){hop(-1);};document.getElementById('next').onclick=function(){hop(1);};
+ibody.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b)lift(find(BITS,b.dataset.go),true,true);});
+addEventListener('keydown',function(e){
+  if(!here)return;
+  if(e.key==='Escape')leave();else if(e.key==='ArrowRight')hop(1);else if(e.key==='ArrowLeft')hop(-1);
+});
+addEventListener('hashchange',read);
+addEventListener('resize',function(){hang();look();if(tube)settle(fit);});
+if(location.hash)read();
+
+/* came down the wormhole: pick up the sway where that picture left it, then lift the picture away */
+(function(){
+  var c=document.getElementById('landed');if(!c)return;
+  WINDOWS.forEach(function(v,i){var a=v.el.querySelector('.float').getAnimations()[0];if(a&&landed.sway[i]!=null)a.currentTime=landed.sway[i];});
+  var near=[].filter.call(document.images,function(i){return i!==c&&i.getBoundingClientRect().top<innerHeight;}).map(function(i){i.loading='eager';return i.decode().catch(function(){});});
+  Promise.race([Promise.all(near),new Promise(function(f){setTimeout(f,2500);})]).then(function(){
+    requestAnimationFrame(function(){c.style.opacity=0;setTimeout(function(){c.remove();},350);});
+  });
+})();
+</script>
+</body></html>
