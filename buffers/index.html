@@ -6,36 +6,31 @@
 <title>Berkeley 600-ft Childcare Buffers</title>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:wght@400;600&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../assets/header.css">
+<script src="../assets/travel.js"></script>
 <script src="../assets/header.js" defer></script>
 <style>
-/*
-VOICE: plain working map, newspaper graphics-desk clarity.
-IDEA: a planning-department overlay sheet: street base, red buffer stamps.
-PICTURE: the map itself, full width, circles overlapping.
-COLOUR and TYPE: white ground, grey streets, one red for buffers; Outfit + Inter.
-LAYOUT: finding and three figures on top, map, then what's missing and method.
-*/
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#10161d);--ink:light-dark(#10223a,#e6ebf1);--mute:light-dark(#5b6878,#9aa6b4);
---map:light-dark(#f4f5f2,#18212b);--line:light-dark(#d9dde2,#2a3542);
---r3:light-dark(#c9ced4,#3a4654);--r2:light-dark(#9aa3ad,#5d6b7b);--r1:light-dark(#5f6b78,#8d9aa9);--r0:light-dark(#8a7a5a,#a38f63);
---red:#d62828;--redfill:#e63946;--bnd:light-dark(#10223a,#c9d3de);--zone:light-dark(rgba(58,66,78,.20),rgba(154,166,180,.15));--zonesw:light-dark(#cbced1,#2f3a46);--face:light-dark(#0b7a6a,#3fd0ba)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* an old survey sheet on the site's orange: browns for the streets, one red for the buffers */
+:root{color-scheme:light;
+--bg:#F1E8CF;--mute:#5a5547;--map:#E6D7AE;--line:rgba(60,40,15,.25);
+--r3:#cdb887;--r2:#a88d5b;--r1:#6a5030;--r0:#7d5a33;
+--red:#a5281d;--redfill:#b8362a;--bnd:#33240f;--zone:rgba(150,112,45,.17);--zonesw:#d3bd88;--face:#14665a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+body.field{margin:0;font-size:17px;line-height:1.55;overflow-x:clip}
+.wrap{padding:0}
+.sheet{max-width:1240px;margin:0 auto;width:calc(100% - max(10vw,32px));background:var(--bg);color:var(--ink);border-radius:3px;box-shadow:0 14px 30px rgba(40,14,0,.32);overflow:hidden}
+.sheet .key{padding:10px 20px 16px}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px) clamp(18px,2.4vw,32px)}
 .wrap{max-width:1240px;margin:0 auto}
-h1{font:600 clamp(28px,4vw,44px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;text-wrap:balance}
+h1{font:400 clamp(32px,4.8vw,58px)/1 Anton,sans-serif;text-transform:uppercase;text-shadow:1px 1px 0 var(--gold);margin:0 0 10px;text-wrap:balance;transform:rotate(-.6deg);transform-origin:left}
 .lede{color:var(--mute);max-width:70ch;margin:0}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 22px;margin-top:22px}
-.fg{border-top:2px solid var(--ink);padding-top:8px}
-.fg b{display:block;font:600 clamp(26px,3.4vw,38px)/1.1 Outfit,Inter,sans-serif;white-space:nowrap}
-.fg b.red{color:var(--red)}
-.fg b.tl{color:var(--face)}
-.fg span{font-size:14px;color:var(--mute)}
-#map{height:min(78vh,760px);min-height:420px;background:var(--map);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fg{border-top:1px solid rgba(234,225,198,.5);padding-top:8px}
+.fg b{display:block;font:600 clamp(26px,3.4vw,38px)/1.1 Lora,Georgia,serif;white-space:nowrap}
+.fg span{font-size:16px;line-height:1.45;display:block}
+#map{height:min(78vh,760px);min-height:420px;background:var(--map);border-bottom:1px solid var(--line)}
 .legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--mute);margin-top:12px}
 .legend i{display:inline-block;vertical-align:-3px;margin-right:7px}
 .lc{width:16px;height:16px;border-radius:50%;background:rgba(230,57,70,.22);border:1.5px solid var(--red)}
@@ -43,7 +38,7 @@ h1{font:600 clamp(28px,4vw,44px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;te
 .lr{width:22px;height:3px;background:var(--r1);vertical-align:4px!important}
 .lb{width:22px;height:0;border-top:2px dashed var(--bnd);vertical-align:4px!important}
 .lz{width:22px;height:11px;background:var(--zonesw);border-radius:2px;vertical-align:-1px!important}
-h2{font:600 22px/1.2 Outfit,Inter,sans-serif;margin:0 0 10px}
+h2{font:600 22px/1.2 Lora,Georgia,serif;margin:0 0 10px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
 p{margin:0 0 12px;max-width:68ch}
 table{border-collapse:collapse;width:100%;font-size:15px}
@@ -51,11 +46,11 @@ th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
 th{font-weight:600;font-size:13px;color:var(--mute)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .bar{height:8px;background:var(--red);opacity:.75;border-radius:2px}
-.small{font-size:13px;color:var(--mute)}
+.small{font-size:15px;color:var(--cream)}
 a{color:inherit}
 /* minimal Leaflet core */
 .leaflet-pane,.leaflet-marker-icon,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-zoom-box,.leaflet-layer{position:absolute;left:0;top:0}
-.leaflet-container{overflow:hidden;font:13px/1.4 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;outline:0}
+.leaflet-container{overflow:hidden;font:13px/1.4 Lora,Georgia,serif;-webkit-tap-highlight-color:transparent;outline:0}
 .leaflet-container.leaflet-touch-drag{touch-action:none}
 .leaflet-pane{z-index:400}.leaflet-overlay-pane{z-index:400}.leaflet-marker-pane{z-index:600}.leaflet-tooltip-pane{z-index:650}.leaflet-popup-pane{z-index:700}
 .leaflet-map-pane svg{z-index:200}.leaflet-map-pane canvas{z-index:100}
@@ -72,7 +67,7 @@ a{color:inherit}
 .leaflet-right .leaflet-control{float:right;margin-right:10px}.leaflet-top .leaflet-control{margin-top:10px}
 .leaflet-left .leaflet-control{margin-left:10px}.leaflet-bottom .leaflet-control{margin-bottom:10px}
 .leaflet-bar{box-shadow:0 1px 4px rgba(0,0,0,.3);border-radius:6px;overflow:hidden}
-.leaflet-bar a{display:block;width:44px;height:44px;line-height:44px;text-align:center;background:var(--bg);color:var(--ink);text-decoration:none;font:600 22px/44px Inter,sans-serif;border-bottom:1px solid var(--line)}
+.leaflet-bar a{display:block;width:44px;height:44px;line-height:44px;text-align:center;background:var(--bg);color:var(--ink);text-decoration:none;font:600 22px/44px Lora,Georgia,serif;border-bottom:1px solid var(--line)}
 .leaflet-bar a:last-child{border-bottom:0}
 .leaflet-bar a.leaflet-disabled{opacity:.4;cursor:default}
 .leaflet-control-scale-line{border:2px solid var(--ink);border-top:0;padding:0 5px;font-size:12px;background:color-mix(in srgb,var(--bg) 80%,transparent);color:var(--ink);white-space:nowrap}
@@ -82,8 +77,8 @@ a{color:inherit}
 .leaflet-popup-content b{font-size:15px}
 .leaflet-popup-tip-container{width:40px;height:20px;position:absolute;left:50%;margin-top:-1px;margin-left:-20px;overflow:hidden;pointer-events:none}
 .leaflet-popup-tip{width:17px;height:17px;padding:1px;margin:-10px auto 0;transform:rotate(45deg);background:var(--bg)}
-.leaflet-popup-close-button{position:absolute;top:2px;right:4px;width:28px;height:28px;font:20px/28px Inter,sans-serif;color:var(--mute);text-decoration:none;text-align:center}
-.lbl{white-space:nowrap;font:600 11px/1 Inter,sans-serif;color:var(--mute);text-shadow:0 0 3px var(--map),0 0 3px var(--map),0 0 3px var(--map);pointer-events:none}
+.leaflet-popup-close-button{position:absolute;top:2px;right:4px;width:28px;height:28px;font:20px/28px Lora,Georgia,serif;color:var(--mute);text-decoration:none;text-align:center}
+.lbl{white-space:nowrap;font:600 11px/1 Lora,Georgia,serif;color:var(--mute);text-shadow:0 0 3px var(--map),0 0 3px var(--map),0 0 3px var(--map);pointer-events:none}
 .lbl span{display:inline-block;transform:translate(-50%,-50%) rotate(var(--a))}
 .lbls-off .lbl{display:none}
 .zone{fill:var(--zone)}
@@ -103,17 +98,13 @@ a{color:inherit}
 .sw.f{width:18px;height:5px;border-radius:3px;background:var(--face)}
 .cov td.n b{font-weight:600}
 @media(max-width:600px){.figs{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}#map{height:70vh}}
-/* the standard header (assets/header.css) on a strip of the site's orange */
-.mast{--gold:#F2B417;--body-font:Lora;background:#C6572A;color:#EAE1C6;overflow:clip}
-.mast .top{padding-top:22px}.mast a{text-decoration:none}
-@media(max-width:760px){.mast .top{padding-top:16px;gap:10px}}
 </style>
 </head>
-<body>
-<div class="mast"><header class="top">
+<body class="field">
+<header class="top">
   <a id="mark" href="../index.html" draggable="false"><img draggable="false" src="../assets/logo-wordmark.webp" alt="SamKP.com, home" width="480" height="122"></a>
   <nav class="quiet" aria-label="samkp.com"><a href="../portfolio.html">Portfolio</a><a href="../resume.html">Resume</a><a href="../contact.html">Contact</a></nav>
-</header></div>
+</header>
 <section class="band"><div class="wrap">
 <h1 id="title">600-ft preschool buffers across Berkeley's licensed childcare centers</h1>
 <div class="figs">
@@ -123,19 +114,20 @@ a{color:inherit}
 </div>
 </div></section>
 
+<div class="sheet">
 <div id="map" role="region" aria-label="Map of Berkeley childcare buffers"></div>
 
-<section class="band" style="padding-top:14px"><div class="wrap">
+<div class="key">
 <div class="toggles" role="group" aria-label="Map layers">
-<label><input type="checkbox" id="tC" checked><span class="sw c"></span>Licensed centers (state data, 51)</label>
-<label><input type="checkbox" id="tH" checked><span class="sw h"></span>Google Maps: matches a state-licensed home (<span id="nH"></span>)</label>
-<label><input type="checkbox" id="tL" checked><span class="sw l"></span>Google Maps: no confirmed license match (<span id="nL"></span>)</label>
-<label><input type="checkbox" id="tF" checked><span class="sw f"></span>Instead: block face in front of each site (<span id="nF"></span>)</label>
+<label><input type="checkbox" id="tC" checked><span class="sw c"></span><span>Licensed centers (state data, 51)</span></label>
+<label><input type="checkbox" id="tH" checked><span class="sw h"></span><span>Google Maps: matches a state-licensed home (<span id="nH"></span>)</span></label>
+<label><input type="checkbox" id="tL" checked><span class="sw l"></span><span>Google Maps: no confirmed license match (<span id="nL"></span>)</span></label>
+<label><input type="checkbox" id="tF" checked><span class="sw f"></span><span>Instead: block face in front of each site (<span id="nF"></span>)</span></label>
 </div>
 <div class="legend"><span><i class="lz"></i>Residential zoning districts</span><span><i class="lr"></i>Arterial and collector streets</span><span><i class="lb"></i>City limit</span></div>
-</div></section>
+</div></div>
 
-<section class="band" style="padding-top:8px"><div class="wrap" style="max-width:560px;margin:0">
+<section class="band" style="padding-top:8px"><div class="wrap">
 <p class="small" style="margin-top:20px">Sources: <a href="https://data.chhs.ca.gov/dataset/community-care-licensing-facilities">CA Community Care Licensing</a> · Google Maps listings · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></p>
 </div></section>
 

@@ -71,6 +71,7 @@ main{position:relative;max-width:1320px;margin:0 auto;padding:22px 40px 90px}
 .room .bit.up{z-index:20;cursor:default}.room .bit.up.two{cursor:pointer}.room .bit.up .bob{animation:none}
 .deep .room .bit:not(.up),.deep .room .about{opacity:0;pointer-events:none}
 .about{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:3;color:var(--cream);text-align:center;transition:opacity .5s}
+@media(min-width:761px){.solo .about{top:20%}}
 .about h2{font:400 clamp(26px,2.2vw,34px)/1.15 var(--body-font),Georgia,serif;text-wrap:balance}
 .about .who{font-size:17px;line-height:1.5;margin-top:8px}.about .say{font-size:18px;line-height:1.5;margin-top:16px;text-wrap:balance}
 .about ul{list-style:none;font-size:16px;line-height:1.55;margin-top:14px}
@@ -118,9 +119,13 @@ main{position:relative;max-width:1320px;margin:0 auto;padding:22px 40px 90px}
 .bar{position:fixed;z-index:13;right:44px;top:68px;display:none;gap:24px;font-size:17px;color:var(--cream)}
 .zoomed .bar{display:flex}
 .bar button{padding:10px 0}
-.end{position:relative;text-align:center;font-size:18px;padding:0 24px 80px;color:var(--cream);transition:opacity .4s}
+.end{position:relative;text-align:center;font-size:18px;padding:0 24px 34px;color:var(--cream);transition:opacity .4s}
 .end a{text-underline-offset:4px;text-decoration-thickness:1px}.end a:hover{color:var(--gold)}
-.zoomed .end{opacity:0}
+.zoomed .end,.zoomed .credits{opacity:0;visibility:hidden}
+/* every photo credit on the site lives here, closed until someone looks for it */
+.credits{position:relative;max-width:34em;margin:0 auto;padding:0 24px 30px;text-align:center;font-size:14px;line-height:1.45;color:var(--cream)}
+.credits summary{display:inline-block;padding:8px;cursor:pointer;list-style:none;font-size:13px;opacity:.75}.credits summary::-webkit-details-marker{display:none}.credits summary:hover,.credits[open] summary{opacity:1}
+.credits a{color:inherit;text-underline-offset:3px}
 
 @media(max-width:760px){
   main{padding:18px 20px 60px}
@@ -129,5 +134,11 @@ main{position:relative;max-width:1320px;margin:0 auto;padding:22px 40px 90px}
   .info>div{margin:0}.info .say{margin-top:14px;font-size:18px}
   .bar{left:24px;right:136px;top:10px;gap:8px;justify-content:space-between}
 }
-@media(max-width:760px){.room .bit .tag{font-size:15px;padding:4px 9px 5px}.room{overflow-y:auto;-webkit-mask-image:linear-gradient(transparent 42px,#000 60px);mask-image:linear-gradient(transparent 42px,#000 60px)}.about{position:relative;left:0;top:0;transform:none;padding:84px 24px 26px}}
+@media(max-width:760px){.room .bit .tag{font-size:15px;padding:4px 9px 5px}.room{overflow-y:auto;-webkit-mask-image:linear-gradient(transparent 42px,#000 60px);mask-image:linear-gradient(transparent 42px,#000 60px)}.about{position:relative;left:0;top:0;transform:none;padding:84px 24px 44px}}
 @media(prefers-reduced-motion:reduce){.float,.one,.room .bob{animation:none}.about.wall,.bit,.turn,.info,.win{transition:none!important}}
+
+/* the floating bracket on work done for hire */
+.aside{position:absolute;left:0;right:0;top:calc(100% + 14px);text-align:center;color:var(--cream);font:italic 400 18px/1.35 var(--body-font),Georgia,serif;text-wrap:balance;pointer-events:none;animation:aside 8s ease-in-out var(--d,0s) infinite alternate}
+.about .aside{position:static;margin-top:16px}
+@keyframes aside{from{transform:translate(-5px,-2px) rotate(-1deg)}to{transform:translate(6px,5px) rotate(.8deg)}}
+@media(prefers-reduced-motion:reduce){.aside{animation:none}}

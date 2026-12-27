@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/header.css">
+<script src="assets/travel.js"></script>
 <script src="assets/header.js" defer></script>
 <style>
 /* contact only - the shared layer lives in assets/site.css */
@@ -34,6 +35,23 @@ main{position:relative;flex:1 0 auto;min-height:380px}
 .ways a::after{content:"";position:absolute;inset:0;border-radius:44%}   /* the whole cloud is the link */
 .ways a:hover span{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
 .ways a:focus-visible{outline:0}.ways a:focus-visible::after{outline:2px solid var(--gold);outline-offset:4px}
+/* a clicked cloud comes up close, with its address ready to copy */
+.ways li.out{visibility:hidden}
+.big{--d:min(92vw,620px);position:fixed;inset:0;margin:auto;width:var(--d);height:calc(var(--d)*.68);max-width:none;max-height:none;padding:0;border:0;background:none;overflow:visible;text-align:center;color:var(--ink);font-family:'Courier Prime','Courier New',Courier,monospace}
+.big[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;animation:pop .32s cubic-bezier(.2,1.3,.4,1)}
+.big::backdrop{background:rgba(60,20,4,.5)}
+@keyframes pop{from{transform:translate(var(--x,0),var(--y,0)) scale(.36);opacity:.4}}
+.big .cloud{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:#1B2A20;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.big>:not(.cloud){position:relative}
+.big h2{font:700 calc(var(--d)*.052)/1.1 'Courier Prime','Courier New',Courier,monospace;color:var(--accent);text-transform:uppercase}
+.big .addr{margin:calc(var(--d)*.018) 0 calc(var(--d)*.035);max-width:calc(var(--d)*.8);font-weight:700;font-size:calc(var(--d)*.07);line-height:1.12;cursor:text;-webkit-user-select:all;user-select:all}
+.big .do{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,24px);font-size:clamp(15px,2.6vw,18px)}
+.big button{font:inherit;font-weight:700;cursor:pointer}
+.big .copy{min-width:7em;min-height:44px;padding:0 12px;border:0;border-radius:var(--radius);background:var(--accent);color:var(--on-accent)}
+.big .do a{padding:12px 0;text-underline-offset:3px}
+.big .shut{position:absolute!important;top:calc(100% + 6px);left:50%;transform:translateX(-50%);min-height:44px;padding:0 18px;border:0;background:none;color:var(--cream);font-size:16px;text-decoration:underline;text-underline-offset:3px}
+.big :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.big[open]{animation:none}}
 /* the airplane game, drawn in pencil straight onto the paper */
 .game{position:absolute;inset:0;z-index:2;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke:#1B2A20;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .game .faint{stroke-width:.8;opacity:.65}
@@ -116,6 +134,13 @@ main{position:relative;flex:1 0 auto;min-height:380px}
   </ul>
   <button type="button" class="shoot" id="shoot" aria-label="Paper airplane. Pull back and let go, or aim with the arrow keys and press Enter, to land it in the mailbox."></button>
   <p class="sr-only" id="called" role="status"></p>
+  <dialog class="big" id="big" aria-labelledby="bigname">
+    <svg class="cloud" viewBox="0 0 200 136" aria-hidden="true"><use href="#cloud"/></svg>
+    <h2 id="bigname"></h2>
+    <p class="addr"></p>
+    <div class="do"><button type="button" class="copy" autofocus><span role="status">Copy</span></button><a>Write an email</a></div>
+    <button type="button" class="shut">Close</button>
+  </dialog>
 </main>
 <script>
 /* the three addresses are clouds, each drifting slowly around its own spot. Thrown, one bounces off the edges of the
@@ -339,6 +364,32 @@ main{position:relative;flex:1 0 auto;min-height:380px}
   var watch=new ResizeObserver(survey);watch.observe(main);all.forEach(function(b){watch.observe(b.el);});
   all.forEach(function(b){walls(b);draw(b);});
   requestAnimationFrame(function(now){last=now;frame(now);});
+})();
+/* click a cloud: it comes up close, and one more click copies the address. The links are real mailto links underneath */
+(function(){
+  var big=document.getElementById('big'),addr=big.querySelector('.addr'),copy=big.querySelector('.copy'),word=copy.firstChild,mail=big.querySelector('.do a'),email='',back=0,out=null;
+  if(!big.showModal)return;
+  [].forEach.call(document.querySelectorAll('.ways a'),function(a){
+    a.addEventListener('click',function(e){
+      if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;   /* it was thrown, not clicked */
+      e.preventDefault();
+      email=a.href.replace('mailto:','');mail.href=a.href;addr.innerHTML=a.firstChild.innerHTML;
+      document.getElementById('bigname').textContent=a.parentNode.querySelector('h2').textContent;
+      clearTimeout(back);word.textContent='Copy';
+      var r=a.parentNode.getBoundingClientRect();   /* it grows from where it was floating */
+      big.style.setProperty('--x',(r.left+r.width/2-innerWidth/2)+'px');big.style.setProperty('--y',(r.top+r.height/2-innerHeight/2)+'px');
+      big.showModal();out=a.parentNode;out.classList.add('out');
+    });
+  });
+  big.addEventListener('close',function(){if(!out)return;out.classList.remove('out');out.querySelector('a').focus({preventScroll:true});out=null;});
+  function pick(){var s=getSelection(),r=document.createRange();r.selectNodeContents(addr);s.removeAllRanges();s.addRange(r);}
+  function say(ok){word.textContent=ok?'Copied':'Selected';clearTimeout(back);back=setTimeout(function(){word.textContent='Copy';},2200);}
+  function old(){pick();var ok=false;try{ok=document.execCommand('copy');}catch(e){}say(ok);}   /* where the clipboard is off limits, leave it selected */
+  copy.onclick=function(){
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(email).then(function(){say(true);},old);else old();
+  };
+  big.querySelector('.shut').onclick=function(){big.close();};
+  big.onclick=function(e){if(e.target===big){var r=big.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)big.close();}};
 })();
 </script>
 </body></html>

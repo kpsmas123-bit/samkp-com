@@ -1,10 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>/* base: safe-area insets, and [hidden] which this page toggles from JS */
 :root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<title>District 1 Count Map — Sam Kaplan Pettus</title>
+<title>District 1 results — Sam Kaplan Pettus</title>
 <link rel="canonical" href="https://samkp.com/d1/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="District 1 Count Map — Sam Kaplan Pettus">
-<meta property="og:description" content="Round-by-round results for the Berkeley City Council District 1 ranked-choice count, updated from the Alameda County Registrar of Voters.">
+<meta property="og:title" content="District 1 results — Sam Kaplan Pettus">
+<meta property="og:description" content="Round-by-round results for the Berkeley City Council District 1 ranked-choice count. Certified final results from the Alameda County Registrar of Voters.">
 <meta property="og:url" content="https://samkp.com/d1/">
 <meta property="og:image" content="https://samkp.com/assets/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -12,9 +12,10 @@
 </head><body class="field">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600&family=Lora:wght@400;600&family=Poppins:wght@600;800&family=Public+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../assets/header.css">
+<script src="../assets/travel.js"></script>
 <script src="../assets/header.js" defer></script>
 <style>
 /* Layout: field-desk sheet. Map left, precinct readout right, a "what it takes" calculator below. */
@@ -28,20 +29,23 @@
   --wru:#17756d; --wru-soft:#cfe7e3; --bab:#a8622b; --bab-soft:#f1dcc8;
   --exh:#9aa5a1; --focus:#17756d; --ontint:#ffffff;
   --c-ber:#5b6f9a; --c-gan:#8a6a9c; --c-kro:#7c8a3e;
-  --sheet:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sheet:Lora,Georgia,serif;
+  --mono:Lora,Georgia,serif;
 }
 
 
 .wrap{padding:28px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px));
-  display:grid;gap:22px;font-family:var(--sheet);font-size:15px;line-height:1.5}
+  display:grid;gap:22px;font-family:var(--sheet);font-size:17px;line-height:1.5;font-variant-numeric:lining-nums tabular-nums}
+.win{font-family:var(--h-font),sans-serif;font-weight:400;font-size:clamp(34px,7.4vw,84px);line-height:.95;text-transform:uppercase;color:var(--cream);text-shadow:var(--sh) var(--sh) 0 var(--sh-color);transform:rotate(-.8deg);transform-origin:left}
+.when{font-size:18px;margin-top:10px}
+.more>summary{cursor:pointer;font-size:18px;padding:4px 0;list-style:none}.more>summary::after{content:" +"}.more[open]>summary::after{content:" \2212"}.more>summary::-webkit-details-marker{display:none}.more[open]>summary{margin-bottom:12px}
 header{display:grid;gap:6px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
 h2{font-family:var(--h-font),sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.015em;font-size:20px;margin:0;text-wrap:balance}
 .lede{color:var(--muted);max-width:68ch;margin:0}
 .score{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline;padding-block:14px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.score .who{display:flex;gap:10px;align-items:baseline}
-.score .n{font-family:var(--mono);font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}
+.score .who{display:flex;gap:10px;align-items:baseline;font-size:20px}
+.score .n{font-family:var(--mono);font-size:clamp(34px,4.4vw,48px);line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
 .score .pct{font-family:var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
 .sw{width:12px;height:12px;border-radius:2px;display:inline-block;flex:none;transform:translateY(1px)}
 /* the rust swatch sits very close to the field colour, so ring it in cream */
@@ -54,37 +58,37 @@ h2{font-family:var(--h-font),sans-serif;font-weight:400;text-transform:uppercase
   background:var(--card-bg);color:var(--ink);border-radius:var(--radius);padding:16px;
   display:grid;gap:12px;min-width:0;box-shadow:0 12px 26px rgba(10,20,40,.18)}
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
-.tabs button{font:inherit;font-size:13px;font-weight:600;padding:6px 10px;border-radius:4px;border:1px solid var(--rule);background:transparent;color:var(--muted);cursor:pointer}
+.tabs button{font:inherit;font-size:15px;font-weight:600;padding:6px 10px;border-radius:4px;border:1px solid var(--rule);background:transparent;color:var(--muted);cursor:pointer}
 .tabs button[aria-pressed="true"]{background:var(--ink);color:var(--card-bg);border-color:var(--ink)}
 button:focus-visible,input:focus-visible,path:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 svg.map{width:100%;height:auto;display:block}
 svg.map path{stroke:var(--card-bg);stroke-width:2.5;cursor:pointer;transition:opacity .15s}
 svg.map path.sel{stroke:var(--ink);stroke-width:3}
-svg.map text{font-family:var(--mono);font-size:13px;fill:var(--ink);pointer-events:none;paint-order:stroke;stroke:var(--card-bg);stroke-width:3px}
+svg.map text{font-family:var(--mono);font-size:15px;fill:var(--ink);pointer-events:none;paint-order:stroke;stroke:var(--card-bg);stroke-width:3px}
 svg.map text.big{font-size:17px;font-weight:600}
-.legend{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;color:var(--muted);flex-wrap:wrap}
 .ramp{height:10px;width:180px;max-width:50vw;border-radius:2px}
-.note{font-size:13px;color:var(--muted);margin:0}
+.note{font-size:15px;color:var(--muted);margin:0}
 .bars{display:grid;gap:6px}
-.bar{display:grid;grid-template-columns:118px minmax(0,1fr) 74px;gap:8px;align-items:center;font-size:13px}
+.bar{display:grid;grid-template-columns:118px minmax(0,1fr) 74px;gap:8px;align-items:center;font-size:15px}
 .bar .track{height:12px;background:var(--mid);border-radius:2px;overflow:hidden}
 .bar .fill{height:100%}
 .bar .v{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
-.split{display:flex;height:22px;border-radius:3px;overflow:hidden;font-family:var(--mono);font-size:12px;font-weight:600}
+.split{display:flex;height:22px;border-radius:3px;overflow:hidden;font-family:var(--mono);font-size:14px;font-weight:600}
 .split div{display:flex;align-items:center;padding:0 6px;white-space:nowrap;overflow:hidden;color:var(--ontint)}
-.k{font-size:12px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+.k{font-size:14px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
 th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--rule)}
 th:first-child,td:first-child{text-align:left}
-th{font-weight:600;color:var(--muted);font-size:12px}
+th{font-weight:600;color:var(--muted);font-size:14px}
 td{font-family:var(--mono)}
 tr.hl td{background:var(--mid)}
 .tablewrap{overflow-x:auto}
 .ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.ctl button{font:inherit;font-size:13px;font-weight:600;padding:6px 10px;border-radius:4px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
+.ctl button{font:inherit;font-size:15px;font-weight:600;padding:6px 10px;border-radius:4px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
 .ctl button[aria-pressed="true"]{background:var(--ink);color:var(--card-bg);border-color:var(--ink)}
 .ctl button:disabled{opacity:.4;cursor:default}
-.flowround{font-family:var(--mono);font-size:13px;color:var(--muted);margin-left:auto}
+.flowround{font-family:var(--mono);font-size:15px;color:var(--muted);margin-left:auto}
 .dotwrap{overflow-x:auto}
 svg#dots{width:100%;min-width:520px;height:auto;display:block}
 svg#dots circle{transition:transform .9s cubic-bezier(.65,0,.35,1),opacity .3s}
@@ -94,12 +98,12 @@ svg#dots .muted{fill:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <style>
-.srcline{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;color:var(--muted)}
-.badge{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:3px;border:1px solid var(--rule);color:inherit}
+.srcline{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:15px;color:var(--muted)}
+.badge{font-family:var(--mono);font-size:14px;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:3px;border:1px solid var(--rule);color:inherit}
 /* on the orange field the old teal outline vanished; a gold chip reads as live */
 .badge.live{background:var(--gold);border-color:var(--gold);color:var(--accent);font-weight:600}
 #fExplain,#f-cap,#preOff{display:none!important}
-.secnote{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.secnote{font-family:var(--mono);font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 td.w{color:var(--wru);font-weight:600}
 </style>
 <header class="top">
@@ -109,7 +113,8 @@ td.w{color:var(--wru);font-weight:600}
 
 <div class="wrap">
 <header>
-  <h1 class="sr-only">Where the District 1 count stands — Berkeley City Council, District 1 ranked-choice count</h1>
+  <h1 class="win">Wrubel wins District 1</h1>
+  <p class="when">Berkeley City Council, November 3, 2026. The ranked-choice count, round by round.</p>
   <div class="srcline">
     <span class="badge" id="srcBadge">Ballot file</span>
     <span id="srcText">November 04, 2:07 AM</span>
@@ -117,8 +122,8 @@ td.w{color:var(--wru);font-weight:600}
 </header>
 
 <div class="score" aria-label="Final round, districtwide">
-  <div class="who"><span class="sw" style="background:var(--bab)"></span><strong>Babitt</strong><span class="n" id="sB">—</span><span class="pct" id="sBp">—</span></div>
   <div class="who"><span class="sw" style="background:var(--wru)"></span><strong>Wrubel</strong><span class="n" id="sW">—</span><span class="pct" id="sWp">—</span></div>
+  <div class="who"><span class="sw" style="background:var(--bab)"></span><strong>Babitt</strong><span class="n" id="sB">—</span><span class="pct" id="sBp">—</span></div>
   <div class="gap" id="sGap">—</div>
 </div>
 
@@ -147,14 +152,11 @@ td.w{color:var(--wru);font-weight:600}
   <p class="flowcap" id="f-cap" aria-live="polite"></p>
 </section>
 
-<section class="panel" aria-labelledby="histh">
-  <h2 id="histh">Update by update</h2>
-  <div class="tablewrap scroll-x"><table id="hist"></table></div>
-</section>
+
 
 <div class="grid">
   <section class="panel" aria-labelledby="maph">
-    <div class="secnote">Precinct detail · ballot file of Nov 13, 6:14 PM</div>
+    <div class="secnote">By precinct, from the Nov 13 ballot file, before the last ballots were added</div>
     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
       <h2 id="maph">Precinct map</h2>
       <div class="tabs" role="group" aria-label="Map metric">
@@ -171,13 +173,18 @@ td.w{color:var(--wru);font-weight:600}
 </div>
 
 <section class="panel" aria-labelledby="tblh">
-  <div class="secnote">Ballot file of Nov 13, 6:14 PM</div>
+  <div class="secnote">From the Nov 13 ballot file, before the last ballots were added</div>
   <h2 id="tblh">All three precincts</h2>
   <div class="tablewrap scroll-x"><table id="tbl"></table></div>
 </section>
 
+<section class="panel">
+  <details class="more"><summary>How the count moved, update by update</summary>
+  <div class="tablewrap scroll-x"><table id="hist"></table></div></details>
+</section>
+
 <footer class="site-footer">
-  <div>Source: Alameda County Registrar of Voters. Unofficial until certified.</div>
+  <div>Source: <a href="https://alamedacountyca.gov/rovresults/260/index.htm">Alameda County Registrar of Voters</a>, certified final results.</div>
   <div>&copy; 2026 Sam Kaplan Pettus</div>
 </footer>
 </div>
@@ -223,10 +230,10 @@ function drawScore(){
   const F=CUR.rounds[CUR.rounds.length-1],B=F[0],W=F[2],cont=B+W,tot=F.reduce((a,b)=>a+b,0);
   document.getElementById('sB').textContent=fmt(B);document.getElementById('sBp').textContent=pct(B/cont);
   document.getElementById('sW').textContent=fmt(W);document.getElementById('sWp').textContent=pct(W/cont);
-  const lead=B>=W?'Babitt':'Wrubel';
-  document.getElementById('sGap').textContent=lead+' leads by '+fmt(Math.abs(B-W))+' · '+fmt(tot)+' ballots · '+fmt(F[5])+' exhausted or blank';
+  const lead=B>=W?'Babitt':'Wrubel',FINAL=CUR.seq===9;   /* 9: the county's certified final results, Nov 25 */
+  document.getElementById('sGap').textContent=lead+(FINAL?' won by ':' leads by ')+fmt(Math.abs(B-W))+' · '+fmt(tot)+' ballots · '+fmt(F[5])+' exhausted or blank';
   const badge=document.getElementById('srcBadge');
-  badge.textContent=CUR.live?'Live from county':'Ballot file';badge.classList.toggle('live',CUR.live);
+  badge.textContent=FINAL?'Certified final results':'Ballot file';badge.classList.toggle('live',FINAL);
   document.getElementById('srcText').textContent=String(CUR.rov).replace(/^\w+day, /,'').replace(/, 2026;/,',');
 }
 
@@ -448,7 +455,10 @@ CUR=SNAPCUR;renderStatic();renderAll(true);fRound=0;fShow(0);
     }
   }
   await load();
-  setInterval(load,POLL);
+  /* the count is over, so there is nothing to poll. Play the rounds once, the first time they are on screen */
+  const fl=document.getElementById('flow');
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.IntersectionObserver){
+    const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){io.disconnect();setTimeout(()=>{if(fRound===0&&!fTimer)document.getElementById('f-play').click();},900);}},{threshold:.6});io.observe(fl);}
 })();
 
 </script>

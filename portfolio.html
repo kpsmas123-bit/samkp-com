@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/header.css">
 <link rel="stylesheet" href="assets/gallery.css">
+<script src="assets/travel.js"></script>
 <script src="assets/header.js" defer></script>
 <style>
 /* the video pieces are a real old television. Opened up close, the player sits in its screen */
@@ -37,7 +38,9 @@ if(landed&&Date.now()-landed.at<9000&&!location.hash&&Math.abs(landed.w-document
 </header>
 <h1 class="sr-only">Portfolio</h1>
 <main><div class="wall" id="wall"></div></main>
-<p class="end"><a href="mailto:sam.kp.tree@gmail.com">Get in touch</a></p>
+<p class="end"><a href="contact.html">Get in touch</a></p>
+<details class="credits"><summary>Image credits</summary>
+<p>iMac: <a href="https://commons.wikimedia.org/wiki/File:IMac_G3_Indigo.jpg">Carl Berkeley</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, cut out, screen changed. Flat-screen TV: <a href="https://www.pexels.com/photo/6020432/">Yair Elgazar, Pexels</a>, screen changed. 1915 base map: U.S. Geological Survey.</p></details>
 
 <div class="catch" id="catch"></div>
 <aside class="info" id="info" role="dialog" aria-modal="true" aria-labelledby="ihead"><div id="ibody"></div></aside>
@@ -56,7 +59,7 @@ Gallery.build(wall);
 /* a window that is a set instead of a frame gets a gallery of its own, laid over the wall */
 WINDOWS.forEach(function(v){
   if(!v.set)return;
-  v.room=document.createElement('div');v.room.className='room';v.room.innerHTML='<div class="about"></div>';
+  v.room=document.createElement('div');v.room.className='room'+(v.bits.length<2?' solo':'');v.room.innerHTML='<div class="about"></div>';
   v.bits.forEach(function(p,i){
     var t=p.el.firstChild,b=document.createElement('span');b.className='bob';b.style.cssText='--t:'+(6.5+i*37%30/10)+'s;--d:0s';
     b.appendChild(t);p.el.appendChild(b);v.room.appendChild(p.el);
@@ -81,7 +84,7 @@ function float(v){
   v.bits.forEach(function(p,i){
     var s=p.el.style,w=p.at[2]*u,h,x,t;
     if(small){
-      var c=y[0]<=y[1]?0:1;w=(p.h>p.w*1.5?.27:.43)*W;h=w*p.h/p.w;x=W*(c?.735:.265)-w/2;t=y[c];y[c]+=h+(p.go?70:26);
+      var c=y[0]<=y[1]?0:1;solo=v.bits.length<2;w=(solo?.88:p.h>p.w*1.5?.27:.43)*W;h=w*p.h/p.w;x=W*(solo?.5:c?.735:.265)-w/2;t=y[c];y[c]+=h+(p.go?70:26);
     }else{h=w*p.h/p.w;x=W*p.at[0]/100-w/2;t=H*p.at[1]/100-h/2;}
     s.left=x+'px';s.top=t+'px';s.width=w+'px';p.box=[x,t,w,h];
   });
@@ -100,7 +103,7 @@ function drift(v,out){
   if(calm.matches)return;
   var c=v.view.getBoundingClientRect(),mid=[c.left+c.width/2,c.top+c.height/2],runs=[];
   v.bits.forEach(function(p,i){
-    var q=v.set.filter(function(q){return q[0]===p.id;})[0],b=p.box,from;
+    var q=v.set.filter(function(q){return q[0]===p.id&&!q[5];})[0],b=p.box,from;
     if(q){var w=c.width*q[3]/100,h=w*p.h/p.w;from='translate('+(c.left+c.width*q[1]/100+w/2-b[0]-b[2]/2)+'px,'+(c.top+c.height*q[2]/100+h/2-b[1]-b[3]/2+v.room.scrollTop)+'px) rotate('+q[4]+'deg) scale('+w/b[2]+')';}
     else from='translate('+(mid[0]-b[0]-b[2]/2)+'px,'+(mid[1]-b[1]-b[3]/2+v.room.scrollTop)+'px) rotate(0deg) scale(.3)';
     var a={transform:from,opacity:q?1:0},z={transform:'translate(0px,0px) rotate('+p.a+'deg) scale(1)',opacity:1};
@@ -120,9 +123,9 @@ function closeRoom(v){
 }
 WINDOWS.forEach(function(v){
   /* a window with a page of its own goes straight there, from the picture or its label */
-  v.btn.onclick=function(){if(v.go)location.href=v.go;else enter(v,true);};
-  if(v.go){var c=v.el.querySelector('.cap');c.style.cursor='pointer';c.style.pointerEvents='auto';c.onclick=function(){if(!here)location.href=v.go;};}
-  v.bits.forEach(function(p){p.el.onclick=function(){if(p.go){if(here===v)location.href=p.go;}else if(up===p){if(p.back)flip();}else if(here===v)lift(p,true,true);};});
+  v.btn.onclick=function(){if(v.go)Travel.go(v.go);else enter(v,true);};
+  if(v.go){var c=v.el.querySelector('.cap');c.style.cursor='pointer';c.style.pointerEvents='auto';c.onclick=function(){if(!here)Travel.go(v.go);};}
+  v.bits.forEach(function(p){p.el.onclick=function(){if(p.go){if(here===v)Travel.go(p.go);}else if(up===p){if(p.back)flip();}else if(here===v)lift(p,true,true);};});
 });
 
 /* the camera: move and scale the whole wall until this thing fills the frame */
@@ -143,7 +146,7 @@ function thumbs(v,not){
 function blurb(v){
   var j=PROJECTS[v.id],links=(j.links||[]).map(function(l){return '<a href="'+l[1]+'">'+esc(l[0])+'</a>';});
   return '<h2>'+esc(v.name)+'</h2><p class="who">'+esc(j.who)+'</p>'+(links.length?'<div class="links">'+links.join('')+'</div>':'')+
-    (j.say?'<p class="say">'+esc(j.say)+'</p>':'')+(j.did?'<ul>'+j.did.map(function(d){return '<li>'+esc(d)+'</li>';}).join('')+'</ul>':'')+
+    (j.say?'<p class="say">'+esc(j.say)+'</p>':'')+(j.aside?'<p class="aside">('+esc(j.aside)+')</p>':'')+(j.did?'<ul>'+j.did.map(function(d){return '<li>'+esc(d)+'</li>';}).join('')+'</ul>':'')+
     (j.with?'<details><summary>The coalition we built</summary>'+j.with.map(function(t){return '<p>'+esc(t)+'</p>';}).join('')+'</details>':'');
 }
 function tell(){
