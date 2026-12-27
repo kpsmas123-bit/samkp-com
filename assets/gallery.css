@@ -52,6 +52,10 @@ main{position:relative;max-width:1320px;margin:0 auto;padding:22px 40px 90px}
 .one:nth-of-type(2){animation-duration:8s;animation-name:lull2}.one:nth-of-type(3){animation-duration:7.2s}
 @keyframes lull{from{transform:none}to{transform:translate(3px,-7px) rotate(.9deg)}}
 @keyframes lull2{from{transform:none}to{transform:translate(-4px,6px) rotate(-.9deg)}}
+/* the globe turns: the live ball lies over the still picture of it */
+.one.turns{display:block}.one.turns img{display:block;width:100%;height:auto}
+.ball{position:absolute;pointer-events:none}
+.spins{touch-action:pan-y}@media(hover:hover){.open.spins{cursor:grab}}.spins.spun,.room .bit.spins.spun{cursor:grabbing}
 /* and the gallery it opens into: every piece afloat around the words */
 .room{position:fixed;inset:0;z-index:10;overflow:hidden;visibility:hidden}
 .room.open{visibility:visible}

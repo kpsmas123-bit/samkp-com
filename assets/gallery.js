@@ -3,13 +3,12 @@
 var Gallery=(function(){
 /* ---- the work. Edit words here. ---- */
 var PROJECTS={
-  terrain:{who:'Independent research, ongoing',say:'An open-source tool evaluating strategic labor leverage across all 3,143 U.S. counties.',links:[['Open Terrain','https://laborterrain.org'],['Jobs board','https://laborterrain.org/output/jobs.html']]},
-  map:{who:'Election results and policy maps',say:'Berkeley elections by precinct since 2014, the big races across Alameda County, and 600-foot buffers around Berkeley childcare centers. 1915 base map: U.S. Geological Survey.'},
+  terrain:{who:'Independent research, ongoing',say:'An open-source tool evaluating strategic labor leverage across all 3,143 U.S. counties.',links:[['Open Terrain','https://laborterrain.org']]},
+  jobs:{who:'Union and labor movement jobs, by sector',say:''},
+  map:{who:'Election results and policy maps',say:'Berkeley elections by precinct since 2014, the big races across Alameda County, and 600-foot buffers around Berkeley childcare centers. Spin the globe for 2024 results in the Bay Area, Berkeley, and California. 1915 base map: U.S. Geological Survey.'},
   count:{who:'Berkeley City Council, D1, 2026',say:'Certified results of the ranked-choice count, from the Alameda County Registrar of Voters. Daria Wrubel won by 162 votes.',links:[['Watch the rounds','d1/index.html']]},
-  cecilia:{name:'this campaign',who:'Berkeley City Council, D7, 2024',say:'Berkeley’s toughest turnout district. On staff, I ran the money and the student field program — and we won.',did:['Fundraising & a citywide donor network','Student field & turnout program','Policy & senior campaign strategy'],
-    with:['SEIU 1021, UAW Region 6, California Working Families Party, Alameda County Green Party, Cal Young Democratic Socialists of America, East Bay Democratic Socialists of America, Our Revolution East Bay, Wellstone Democratic Renewal Club, Cal Berkeley Democrats, Berkeley People’s Alliance, Berkeley Tenants Union, Telegraph for People, ACCE Action, 350 Bay Area Action, REAL Action, Gen-Z for Change, Evolve California, LPAC, LGBTQ+ Victory Fund, Daily Californian Editorial Board','Pamela Y. Price, Nikki Fortunato Bas, Kate Harrison, Jovanka Beckles, Noelia Corzo, Ana Vasudeo, Leah Simon-Weisberg, Soli Alpert, Robin D. López, Victor Aguilar Jr., George Syrop, Alfred Twu']},
-  kara:{name:'this campaign',who:'Oakland City Council, D2, 2025',say:'Full identity and comms for a first-time candidate in a crowded six-way special.',did:['Logo & full visual identity','Door hangers, including bilingual Chinatown','Digital ad program','Mail, yard signs & AAPI materials'],
-    with:['Alameda Labor Council, SEIU 1021, IFPTE 21, IAFF Local 55, OEA, ACCE, Oakland Rising Action, APEN Action, Wellstone Democratic Renewal Club, Sierra Club, California Working Families Party, CWA, Strong NUHW, East Bay Action, Oakland Tenants Union','AG Rob Bonta, Asm. Mia Bonta, Mayor Kevin Jenkins, Sup. Nikki Fortunato Bas']},
+  cecilia:{name:'this campaign',who:'Berkeley City Council, D7, 2024',say:'I led Cecilia’s fundraising and parts of our student outreach, and helped her craft political and communications strategy to bridge the student-resident gap.'},
+  kara:{name:'this campaign',who:'Oakland City Council, D2, 2025',say:'As Kara’s Communications Director, I helped Kara develop her personal narrative as a first-time candidate, and I developed all her graphic designs, website, and other communication materials.'},
   gould:{name:'this campaign',who:'Emeryville City Council, 2024',say:'Messaging built from zero, then the print program to carry it.',did:['Messaging strategy from scratch','Logo & wordmark','Door hangers, mailers & signage'],
     with:['Alameda Labor Council, UNITE HERE 2, IAFF Local 55, East Bay Stonewall Democratic Club, LYDEB, East Bay YIMBY, Moms Demand Action, East Bay for Everyone']},
   daria:{name:'this campaign',who:'Berkeley City Council, D1, 2026',say:'Logo, brand system, and the campaign website.',did:['Logo & visual identity','Website + matching-funds tool','Launch collateral']},
@@ -25,11 +24,12 @@ var WINDOWS=[
     /* no frame: a little set that floats together, and opens into a gallery of its own (room, below).
        Laptop, door hanger, and a mailer going into a sketched mailbox */
     set:[['daria-website',0,3,68,-1.4],['daria-hanger',69,4,28,3],['daria-mailbox',8,41,58,.6]]},
-  {id:'count',name:"District 1 results",cap:"D1 Ranked Choice Results",at:[53, 4, 45],back:'#081A44',w:1294,h:767,hole:[17.728,12.366,47.572,45.143],ar:1.7778,
-    host:[65.5,11.6,16.6]},   /* him: left edge, width, and how far his feet stand up from the bottom */
-  {id:'terrain',name:"Terrain",paper:'paper',cap:"Personal Labor Research",at:[12, 39, 27],back:'transparent',w:1200,h:1440,hole:[0,0,100,100],ar:.8333},
-  {id:'map',name:"Mapping Projects",frame:'kara',cap:"Mapping Projects",at:[63, 39, 21.5],back:'transparent',w:931,h:1293,hole:[0,0,100,100],ar:0.7200,
-    /* an old globe with the Bay Area on it. It opens into three maps, and each of those (go, below) opens its page */
+  {id:'count',name:"District 1 results",cap:"D1 Ranked Choice Results",go:'d1/index.html',at:[53, 4, 45],back:'#081A44',w:1441,h:970,hole:[12.630,5.567,53.296,44.536],ar:1.7778,
+    host:[69,18.2,2.8]},   /* him: left edge, width, and how far his feet stand up from the bottom */
+  {id:'terrain',name:"Terrain",paper:'paper',cap:"Personal Labor Research",at:[4, 39, 27],back:'transparent',w:1200,h:1440,hole:[0,0,100,100],ar:.8333},
+  {id:'jobs',name:"Labor jobs board",frame:'kara',cap:"Labor Jobs Board",go:'https://laborterrain.org/output/jobs.html',at:[37.5, 43, 25],back:'transparent',w:1000,h:900,hole:[0,0,100,100],ar:1.1111,set:[['jobs-board',0,0,100,.8]]},   /* one sheet, and it goes straight to the board */
+  {id:'map',name:"Mapping Projects",frame:'kara',cap:"Mapping Projects",at:[70.5, 39, 21.5],back:'transparent',w:931,h:1293,hole:[0,0,100,100],ar:0.7200,
+    /* an old globe with election results on it, which turns (globe.js). It opens into three maps, and each of those (go, below) opens its page */
     set:[['globe',0,0,100,0]]},
   {id:'kara',name:"Kara Murray-Badal",cap:"Kara for Oakland D2",at:[4, 81, 44],back:'transparent',w:1200,h:860,hole:[0,0,100,100],ar:1.3953,
     /* a set, like Daria's */
@@ -41,7 +41,7 @@ var WINDOWS=[
 /* the collage. id, window, name, image, width, height, then inside the window:
    left, top, width (hundredths of the opening), tilt; extras. Later ones sit on top. */
 var BITS=[
-  ['terrain-jobs-board','terrain','Jobs board',P+'paper-jobs.webp',1000,1294,5.99,6.29,83.33,2.7],
+  ['jobs-board','jobs','Labor jobs board',P+'paper-jobs-board.webp',1000,900,50,50,50,0],
   ['terrain-method','terrain','How the model works',P+'paper-method.webp',1000,1294,9.94,4.04,83.33,-1.9],
   ['terrain-theory','terrain','Theory of change',P+'paper-theory.webp',1000,1294,7.13,5.68,83.33,1.4],
   ['terrain-spread','terrain','Every county, by leverage',P+'paper-results.webp',1000,1294,9.10,4.55,83.33,-0.9],
@@ -77,7 +77,7 @@ var BITS=[
   ['d1-rounds','count','Round by round',P+'d1-tv-rounds.webp',850,220,57.500,53.333,42.500,0,{flat:1}],
   ['d1-lead','count','The call',P+'d1-tv-win.webp',2000,317,0.000,71.778,100.000,0,{flat:1}],
   /* the globe's gallery, laid out like Kara's */
-  ['globe','map','Bay Area globe',P+'map-globe-bay.webp',931,1293,50,16.5,13,0,{bare:1}],
+  ['globe','map','Election results globe',P+'globe-results.webp',931,1293,50,16.5,13,0,{bare:1}],
   ['berkeley','map','Berkeley precincts',P+'map-old-2016.webp',1167,927,18.5,50,34,-1.4,{go:'precinct-map.html'}],
   ['county','map','County precincts',P+'map-old-county.webp',1167,927,81.5,50,34,1.4,{go:'precinct-map.html#county'}],
   ['buffers','map','Buffer zone analysis',P+'map-old-buffers.webp',1167,927,50,79,26,-.6,{go:'buffers/index.html'}],
@@ -106,6 +106,7 @@ WINDOWS.forEach(function(v,i){
   v.el=el;v.box=el.querySelector('.box');v.view=el.querySelector('.view');v.btn=el.querySelector('.open');
   v.btn.setAttribute('aria-label',v.name+'. '+PROJECTS[v.id].who);
   v.bits=BITS.filter(function(b){return b.win===v.id;});
+  if(v.set)v.view.style.overflow='visible';   /* loose things: nothing to crop them */
   (v.set||[]).forEach(function(q){          /* q: which piece, left, top, width, tilt */
     var p=v.bits.filter(function(b){return b.id===q[0];})[0],m=document.createElement('img');
     m.src=p.src;m.alt='';m.width=p.w;m.height=p.h;m.draggable=false;m.className='one';
@@ -214,7 +215,7 @@ function puppet(v){
 
 /* hang everything: by hand on a big screen, one column with the small ones paired on a phone */
 function hang(){
-  var u=wall.clientWidth/100,end=0,y=0,small=phone.matches,PH={terrain:[10,80],kara:[0,100],count:[0,100],map:[20,60],cecilia:[2,96],daria:[6,88],gould:[0,100],thao:[17,66]};
+  var u=wall.clientWidth/100,end=0,y=0,small=phone.matches,PH={terrain:[10,80],jobs:[10,80],kara:[0,100],count:[0,100],map:[20,60],cecilia:[2,96],daria:[6,88],gould:[0,100],thao:[17,66]};
   WINDOWS.forEach(function(v){
     var x=v.at[0],t=v.at[1],w=v.at[2];
     if(v.head){

@@ -41,9 +41,10 @@ if(landed&&Date.now()-landed.at<9000&&!location.hash&&Math.abs(landed.w-document
 
 <div class="catch" id="catch"></div>
 <aside class="info" id="info" role="dialog" aria-modal="true" aria-labelledby="ihead"><div id="ibody"></div></aside>
-<div class="bar" id="bar"><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button><button type="button" id="close">Close</button></div>
+<div class="bar" id="bar"><button type="button" id="close">Back to portfolio</button></div>
 
 <script src="assets/gallery.js"></script>
+<script src="assets/globe.js"></script>
 <script>
 var PROJECTS=Gallery.PROJECTS,WINDOWS=Gallery.WINDOWS,BITS=Gallery.BITS,FILM=Gallery.FILM,hang=Gallery.hang;
 function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
@@ -64,6 +65,14 @@ WINDOWS.forEach(function(v){
   v.room.onclick=function(e){if(e.target===v.room)leave();};
   body.insertBefore(v.room,document.getElementById('info'));
 });
+/* the globe, on the wall and in its gallery, is one globe: spin either and both have turned */
+(function(){
+  var v=find(WINDOWS,'map'),q=v.set[0],box=document.createElement('span');
+  box.className='one turns';box.style.cssText=q.el.style.cssText;q.el.parentNode.insertBefore(box,q.el);box.appendChild(q.el);q.el.className='';q.el.style.cssText='';
+  Globe.attach(q.el,v.btn);
+  var p=find(BITS,'globe').el;Globe.attach(p.querySelector('img'),p);
+  v.btn.addEventListener('keydown',function(e){var n=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(n&&!here){e.preventDefault();Globe.push(n);}});
+})();
 /* where everything floats: sizes are hundredths-and-a-bit of a 160 by 90 screen, so nothing is squashed; one column pair on a phone */
 function float(v){
   var W=v.room.clientWidth,H=innerHeight,u=Math.min(W/160,H/90),y=[0,0],small=phone.matches,about=v.room.firstChild;
@@ -110,7 +119,9 @@ function closeRoom(v){
   if(runs)v.gone=setTimeout(done,650);else done();
 }
 WINDOWS.forEach(function(v){
-  v.btn.onclick=function(){enter(v,true);};
+  /* a window with a page of its own goes straight there, from the picture or its label */
+  v.btn.onclick=function(){if(v.go)location.href=v.go;else enter(v,true);};
+  if(v.go){var c=v.el.querySelector('.cap');c.style.cursor='pointer';c.style.pointerEvents='auto';c.onclick=function(){if(!here)location.href=v.go;};}
   v.bits.forEach(function(p){p.el.onclick=function(){if(p.go){if(here===v)location.href=p.go;}else if(up===p){if(p.back)flip();}else if(here===v)lift(p,true,true);};});
 });
 
@@ -148,7 +159,6 @@ function tell(){
   ibody.innerHTML=h;
   var f=document.getElementById('flip'),o=document.getElementById('out');
   if(f)f.onclick=flip;if(o)o.onclick=back;
-  document.getElementById('close').textContent=p?'Back':'Close';
 }
 var telling=0;
 function say(wait){
@@ -221,7 +231,7 @@ function leave(){
 }
 function hop(n){
   if(up&&here.paper)n=-n;
-  var l=up?here.bits.filter(function(q){return !q.go;}):WINDOWS,k=l[(l.indexOf(up||here)+n+l.length)%l.length];
+  var l=up?here.bits.filter(function(q){return !q.go;}):WINDOWS.filter(function(q){return !q.go||q===here;}),k=l[(l.indexOf(up||here)+n+l.length)%l.length];
   if(up)lift(k,true);else enter(k,true);
 }
 function read(){
@@ -230,8 +240,9 @@ function read(){
   else if(v){if(here!==v||up)enter(v);}
   else{pushed=false;shut();}
 }
-document.getElementById('close').onclick=leave;document.getElementById('catch').onclick=leave;
-document.getElementById('prev').onclick=function(){hop(-1);};document.getElementById('next').onclick=function(){hop(1);};
+document.getElementById('close').onclick=function(){drop();leave();};   /* all the way out, even with a piece up close */
+document.getElementById('catch').onclick=leave;
+
 ibody.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b)lift(find(BITS,b.dataset.go),true,true);});
 addEventListener('keydown',function(e){
   if(!here)return;

@@ -16,12 +16,12 @@
 /* contact only - the shared layer lives in assets/site.css */
 body{overflow-x:clip;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 main{position:relative;flex:1 0 auto;min-height:380px}
-/* the addresses are comic-book clouds, sketched on the paper, adrift behind the game: airplanes fly over them. See the end of the page */
+/* the addresses are three comic-book clouds, sketched on the paper, adrift behind the game: airplanes fly over them. See the end of the page */
 .ways{--d:clamp(172px,17.5vw,232px);list-style:none;margin:0;padding:0}
 .ways li{position:absolute;width:var(--d);height:calc(var(--d)*.68);z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--d)*.012);text-align:center}
 .ways .cloud{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:#1B2A20;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #cloud .puff{fill:var(--cream);stroke:none}#cloud .pencil{filter:url(#pencil)}#cloud .faint{stroke-width:1.1;opacity:.7}
-.ways li:nth-child(2) .cloud{transform:scaleX(-1)}.ways li:nth-child(3) .cloud{transform:rotate(180deg)}
+.ways li:nth-child(1) .cloud{transform:rotate(180deg)}.ways li:nth-child(2) .cloud{transform:scaleX(-1)}
 .ways li:nth-child(1){left:34%;top:7%}
 .ways li:nth-child(2){left:52%;top:35%}
 .ways li:nth-child(3){left:36%;top:65%}
@@ -29,7 +29,7 @@ main{position:relative;flex:1 0 auto;min-height:380px}
 .afloat li.held,.afloat li.held a{cursor:grabbing}
 .ways h2,.ways a{position:relative;font-family:'Courier Prime','Courier New',Courier,monospace;font-weight:700}
 .ways h2{color:var(--accent);font-size:calc(var(--d)*.105);line-height:1.1;text-shadow:none}
-.ways a{position:static;width:calc(var(--d)*.8);color:var(--ink);font-size:calc(var(--d)*.07);line-height:1.3;text-decoration:none}
+.ways a{position:static;width:calc(var(--d)*.8);color:var(--ink);font-size:calc(var(--d)*.07);line-height:1.1;text-decoration:none}
 .ways a span{position:relative}
 .ways a::after{content:"";position:absolute;inset:0;border-radius:44%}   /* the whole cloud is the link */
 .ways a:hover span{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
@@ -110,15 +110,15 @@ main{position:relative;flex:1 0 auto;min-height:380px}
     <g id="planes"></g>
   </svg>
   <ul class="ways">
-    <li><svg class="cloud" viewBox="0 0 200 136" aria-hidden="true"><use href="#cloud"/></svg><h2 class="hf">City</h2><a href="mailto:skaplanpettus@berkeleyca.gov"><span>skaplanpettus<wbr>@berkeleyca.gov</span></a></li>
-    <li><svg class="cloud" viewBox="0 0 200 136" aria-hidden="true"><use href="#cloud"/></svg><h2 class="hf">Projects</h2><a href="mailto:sam@civicvoicepartners.com"><span>sam@civicvoice<wbr>partners.com</span></a></li>
     <li><svg class="cloud" viewBox="0 0 200 136" aria-hidden="true"><use href="#cloud"/></svg><h2 class="hf">Personal</h2><a href="mailto:sam.kp.tree@gmail.com"><span>sam.kp.tree<wbr>@gmail.com</span></a></li>
+    <li><svg class="cloud" viewBox="0 0 200 136" aria-hidden="true"><use href="#cloud"/></svg><h2 class="hf">Projects</h2><a href="mailto:sam@civicvoicepartners.com"><span>sam@civicvoice<wbr>partners.com</span></a></li>
+    <li><svg class="cloud" viewBox="0 0 200 136" aria-hidden="true"><use href="#cloud"/></svg><h2 class="hf">City</h2><a href="mailto:skaplanpettus@berkeleyca.gov"><span>skaplanpettus<wbr>@berkeleyca.gov</span></a></li>
   </ul>
   <button type="button" class="shoot" id="shoot" aria-label="Paper airplane. Pull back and let go, or aim with the arrow keys and press Enter, to land it in the mailbox."></button>
   <p class="sr-only" id="called" role="status"></p>
 </main>
 <script>
-/* the addresses are clouds, each drifting slowly around its own spot. Thrown, one bounces off the edges of the
+/* the three addresses are clouds, each drifting slowly around its own spot. Thrown, one bounces off the edges of the
    page and the others, then slows down and drifts wherever it stopped. x and y are centres; hx and hy its place in the layout. */
 (function(){
   var DRAG=1.8,FAST=1800,BOUNCE=.88,SLACK=6;
