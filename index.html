@@ -232,11 +232,12 @@ initReveal();
     return b;
   }
   var sam=hero.querySelector('.tumble');
-  if(sam)add(sam,sam.querySelector('img'),sam.querySelector('img'),{mass:1,gap:45,roomX:56,roomY:44,slack:0,
+  function addGuy(el){return add(el,el.querySelector('img'),el.querySelector('img'),{guy:true,mass:1,gap:45,roomX:56,roomY:44,slack:0,
     shape:function(b){            /* five circles from hair to shoes */
       var s=b.face.offsetHeight||100;b.size=s;b.hx=s*.185;b.hy=s*.5;b.inertia=s*s*.12;
       b.dots=[[0,-.4*s,.1*s],[0,-.175*s,.15*s],[0,0,.15*s],[0,.175*s,.15*s],[0,.35*s,.15*s]];
-    }});
+    }});}
+  if(sam)addGuy(sam);
   hero.querySelectorAll('.cloud li').forEach(function(li){
     var link=li.querySelector('a');
     add(li,link,li,{mass:.4,gap:12,roomX:14,roomY:14,slack:6,
@@ -430,17 +431,17 @@ initReveal();
     var dx=x-h.left-b.cx,dy=y-h.top-b.cy,c=Math.cos(b.a),s=Math.sin(b.a);
     b.grab={px:e.clientX,py:e.clientY,dx:dx,dy:dy,gx:dx*c+dy*s,gy:dy*c-dx*s};
     /* held dead centre he would never swing, so the grip slides up to his chest */
-    if(b.el===sam&&Math.hypot(b.grab.gx,b.grab.gy)<b.size*.2)b.grab.gy=-b.size*.2;
+    if(b.guy&&Math.hypot(b.grab.gx,b.grab.gy)<b.size*.2)b.grab.gy=-b.size*.2;
     try{b.el.setPointerCapture(e.pointerId);}catch(err){}
     if(!reduce&&!raf){last=performance.now();raf=requestAnimationFrame(frame);}
   }
-  bodies.forEach(function(b){
+  function wire(b){
     var press=null;
     b.el.addEventListener('dragstart',function(e){e.preventDefault();});
     b.el.addEventListener('pointerdown',function(e){
       if(press||e.button!==0)return;
       press={id:e.pointerId,x:e.clientX,y:e.clientY};b.dragged=false;
-      if(!b.slack){e.preventDefault();lift(b,e,e.clientX,e.clientY);}
+      if(!b.slack){e.preventDefault();window.focus();getSelection().removeAllRanges();lift(b,e,e.clientX,e.clientY);}
     });
     window.addEventListener('pointermove',function(e){
       if(!press||e.pointerId!==press.id)return;
@@ -467,6 +468,37 @@ initReveal();
       if(b.dragged&&e.detail){e.preventDefault();e.stopPropagation();}
       b.dragged=false;
     },true);
+  }
+  bodies.forEach(wire);
+
+  /* Cmd/Ctrl+C picks up a copy of the little guy, Cmd/Ctrl+V drops one at the pointer.
+     The visitor's real clipboard is never read or changed, and copying selected text
+     or typing in a field works as usual. */
+  var copied=false,mouse=null,CROWD=24;
+  function another(){
+    if(!sam||bodies.filter(function(b){return b.guy;}).length>=CROWD)return;
+    survey();
+    var from=bodies.filter(function(b){return b.guy;}).pop(),h=hero.getBoundingClientRect();
+    var el=sam.cloneNode(true),face=el.querySelector('img');
+    el.className='tumble';el.style.translate='';face.style.transform='';
+    face.alt='';el.setAttribute('aria-hidden','true');
+    hero.insertBefore(el,sam.nextSibling);
+    var b=addGuy(el);b.shape(b);wire(b);wake(b);
+    var over=mouse&&mouse.y<h.bottom&&mouse.y>h.top;
+    b.cx=over?mouse.x-h.left:from.cx+b.size*.5;b.cy=over?mouse.y-h.top:from.cy;
+    var way=Math.random()*Math.PI*2;
+    b.vx=Math.cos(way)*190;b.vy=Math.sin(way)*190;b.w=(Math.random()-.5)*5;
+    if(reduce){b.vx=b.vy=b.w=0;bump(b);walls(b);draw(b);b.awake=false;el.classList.remove('loose');return;}
+    draw(b);
+    if(!raf){last=performance.now();raf=requestAnimationFrame(frame);}
+  }
+  window.addEventListener('pointermove',function(e){mouse={x:e.clientX,y:e.clientY};},{passive:true});
+  document.addEventListener('keydown',function(e){
+    if(!(e.metaKey||e.ctrlKey)||e.altKey||e.shiftKey)return;
+    var t=e.target,k=e.key.toLowerCase();
+    if(t&&(t.isContentEditable||/^(input|textarea|select)$/i.test(t.tagName)))return;
+    if(k==='c')copied=!String(getSelection());
+    else if(k==='v'&&copied&&hero.getBoundingClientRect().bottom>80){e.preventDefault();another();}
   });
   window.addEventListener('resize',function(){
     if(!raf&&!bodies.some(function(b){return b.x||b.y;}))return;
