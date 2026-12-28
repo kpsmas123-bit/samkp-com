@@ -5,13 +5,13 @@
 <link rel="canonical" href="https://samkp.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sam Kaplan Pettus — Political Organizer &amp; Strategist">
-<meta property="og:description" content="Organizer, communicator, and strategist. Local campaigns, political &amp; labor research, and the tools progressive work usually can't afford.">
+<meta property="og:description" content="Organizer, communicator, and strategist. Local campaigns, political research, and the tools progressive work usually can't afford.">
 <meta property="og:url" content="https://samkp.com/">
 <meta property="og:image" content="https://samkp.com/assets/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Sam Kaplan Pettus","url":"https://samkp.com","jobTitle":"Political organizer, communicator & strategist","description":"Runs local campaigns, researches political and labor data, and builds digital tools for progressive organizers in the East Bay."}
+{"@context":"https://schema.org","@type":"Person","name":"Sam Kaplan Pettus","url":"https://samkp.com","jobTitle":"Political organizer, communicator & strategist","description":"Runs local campaigns, researches political data, and builds digital tools for progressive organizers in the East Bay."}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caprasimo&family=Shrikhand&family=Poppins:wght@500;600;700;800&family=Archivo:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
@@ -98,12 +98,12 @@ nav.cloud{display:block;position:absolute;inset:0;z-index:3;max-width:none;paddi
 
 /* phones: the logo on top, the pages stacked under it, the cutouts in the space at the bottom */
 @media(max-width:640px){
-  .hero{--lw:min(80vw,42vh,400px);--lt:max(4px,3vh - 8px);--row:clamp(44px,8.6vh,72px);--first:calc(var(--lt) + var(--lw)*.89)}
+  .hero{--lw:min(68vw,35vh,340px);--lt:max(10px,4vh);--row:clamp(44px,7.4vh,60px);--first:calc(var(--lt) + var(--lw)*.9)}
   .logo{left:calc(50% - var(--lw)*.516)}
   .cloud li{left:0;right:0;pointer-events:none}
   .cloud a{width:max-content;margin:0 auto;padding:0 14px;line-height:var(--row)}
-  .w-con,.w-res,.w-li{font-size:min(9.6vw,5.4vh,44px)}
-  .w-mail{font-size:min(9vw,5.1vh,41px)}
+  .w-con,.w-res,.w-li{font-size:min(7.8vw,4.3vh,36px)}
+  .w-mail{font-size:min(7.3vw,4.1vh,34px)}
   .tumble{left:50%;top:86%}
   .tumble img{height:min(12vh,25vw)}
   .me-top,.me-small{display:none}
@@ -298,9 +298,9 @@ initReveal();
   }
   function walls(b){
     var e=reach(b);
-    if(b.entering&&(b.cy>=e.y||!(b.heavy>0)))b.entering=false;
+    if(b.entering&&((b.rise?b.cy<=H-e.y:b.cy>=e.y)||!(b.heavy>0)))b.entering=false;
     if(b.cx<e.x)edge(b,1,0,e.x-b.cx);else if(b.cx>W-e.x)edge(b,-1,0,b.cx-W+e.x);
-    if(b.cy<e.y){if(!b.entering)edge(b,0,1,e.y-b.cy);}else if(b.cy>H-e.y)edge(b,0,-1,b.cy-H+e.y);
+    if(b.cy<e.y){if(!b.entering)edge(b,0,1,e.y-b.cy);}else if(b.cy>H-e.y&&!(b.entering&&b.rise))edge(b,0,-1,b.cy-H+e.y);
   }
   function edge(b,nx,ny,deep){
     var c=Math.cos(b.a),s=Math.sin(b.a),far=-1e9,p=null;
@@ -323,7 +323,7 @@ initReveal();
       b.w+=((rx*fy-ry*fx)/b.inertia-1.2*b.w)*dt;
       b.near=false;
     }else{
-      if(b.heavy>0){b.vy+=GRAVITY*H*Math.min(1,b.heavy)*dt;b.heavy-=dt;}   /* falling: the weight wears off and he floats */
+      if(b.heavy>0){b.vy+=(b.rise?-.45:1)*GRAVITY*H*Math.min(1,b.heavy)*dt;b.heavy-=dt;}   /* falling: the weight wears off and he floats */
       var calm=b.heavy>0?0:Math.max(0,1-Math.hypot(b.vx,b.vy)/140);
       b.vx-=AIR_FREE*b.vx*dt;b.vy-=AIR_FREE*b.vy*dt;
       b.w-=((.35+2.2*calm)*b.w+5*calm*lean(b))*dt;
@@ -428,7 +428,8 @@ initReveal();
     b.entering=true;b.heavy=FALLS;
     var logo=solids.filter(function(o){return o.hw;})[0],side=logo?logo.x-logo.hw-logo.r:W*.2;
     b.cx=Math.max(b.size*.55,side*.35);b.cy=-b.size*.7;
-    b.vx=Math.max(15,(side-b.cx)*.6);b.vy=H*.1;b.w=1.8;
+    b.vx=Math.max(15,(side-b.cx)*.6);b.vy=H*.1;b.w=1.8;b.rise=W<=640;
+    if(b.rise){b.cx=W*.5;b.cy=H+b.size*.6;b.vx=W*.02;b.vy=-H*.13;b.w=.5;b.a=-.35;}   /* on a phone he floats up from the bottom instead, between the cutouts */
     draw(b);
     if(!raf){last=performance.now();raf=requestAnimationFrame(frame);}
   }
@@ -588,7 +589,7 @@ initReveal();
   function bake(n,fn){var l=[];for(var i=0;i<n;i++)l.push(fn(i));return l;}
   /* page: where to, or where from. back: out of the header and into place, instead of up into it */
   function play(page,back,done){
-    var FAST=page==='portfolio'&&!back?1:back?.6:.5,all=TIME*FAST;
+    var FAST=page==='portfolio'&&!back?1:back?.72:.5,all=TIME*FAST;
     [].forEach.call(root.querySelectorAll('nav.quiet a'),function(a){if(a.getAttribute('href')===page+'.html')a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
     gsap.killTweensOf('.reveal-el');gsap.set('.reveal-el',{opacity:1,y:0});
     var idle=[];if(back)document.querySelectorAll('.cloud li').forEach(function(l){l.getAnimations().forEach(function(a){a.pause();idle.push(a);});});
@@ -613,15 +614,19 @@ initReveal();
       var r=sprung(function(t,i){var q=Math.min(n-1,Math.floor(i/EVERY)),l=drift[q]*.05-gone[q]*sway*.05;return 9*Math.tanh(l/9);},55,.42);
       return {p:p,r:r,x:bake(n,function(i){return from.x+(to.x-from.x)*p[i]+x[i];}),y:bake(n,function(i){return from.y+(to.y-from.y)*p[i];})};
     }
-    var L=back?pull(B,A,0,.85,110,side*30*size):pull(A,B,0,.85,120,side*38*size);
+    var L=back?pull(B,A,0,1.05,85,side*30*size):pull(A,B,0,.85,120,side*38*size);
     function fold(i,a){return a+(1-a)*(back?L.p[i]:1-L.p[i]);}         /* its own size at 0, the wordmark's at 1 */
-    move(big,bake(n,function(i){return {transform:at(L.x[i],L.y[i],'rotate('+(L.r[i]-1.4)+'deg) scale('+fold(i,sx)+','+fold(i,sy)+')')};}),o);
-    move(small,bake(n,function(i){return {transform:at(L.x[i],L.y[i],'rotate('+(L.r[i]-1.4)+'deg) scale('+fold(i,sx)/sx+','+fold(i,sx)/sx+')')};}),o);
+    /* coming home it rolls: one full turn as it grows, the way it is travelling, carried a little past upright and back */
+    function roll(i){return back?(1-L.p[i])*(A.x<B.x-20?360:side*360):0;}
+    move(big,bake(n,function(i){return {transform:at(L.x[i],L.y[i],'rotate('+(L.r[i]-1.4+roll(i))+'deg) scale('+fold(i,sx)+','+fold(i,sy)+')')};}),o);
+    move(small,bake(n,function(i){return {transform:at(L.x[i],L.y[i],'rotate('+(L.r[i]-1.4+roll(i))+'deg) scale('+fold(i,sx)/sx+','+fold(i,sx)/sx+')')};}),o);
     var last=move(shade,flip([{filter:'drop-shadow(0 10px 22px rgba(20,10,0,.28))'},{filter:'drop-shadow(0 0 0 rgba(20,10,0,0))',offset:.4},{filter:'drop-shadow(0 0 0 rgba(20,10,0,0))'}]),o);
-    move(big,flip([{opacity:1,filter:'blur(0px)'},{opacity:1,filter:'blur(0px)',offset:.12},{opacity:0,filter:'blur(12px)',offset:.32},{opacity:0,filter:'blur(12px)'}]),o);
-    move(small,flip([{opacity:0,filter:'blur(8px)'},{opacity:0,filter:'blur(8px)',offset:.14},{opacity:1,filter:'blur(0px)',offset:.4},{opacity:1,filter:'blur(0px)'}]),o);
-    setTimeout(function(){melt.style.filter='url(#melt)';},all*(back?.59:.12));
-    setTimeout(function(){melt.style.filter='';},all*(back?.88:.41));
+    /* the melt from one to the other: early on the way up, and in the thick of the spin on the way home */
+    var one=back?small:big,two=back?big:small;
+    move(one,[{opacity:1,filter:'blur(0px)'},{opacity:1,filter:'blur(0px)',offset:.12},{opacity:0,filter:'blur(12px)',offset:.32},{opacity:0,filter:'blur(12px)'}],o);
+    move(two,[{opacity:0,filter:'blur(8px)'},{opacity:0,filter:'blur(8px)',offset:.14},{opacity:1,filter:'blur(0px)',offset:.4},{opacity:1,filter:'blur(0px)'}],o);
+    setTimeout(function(){melt.style.filter='url(#melt)';},all*.12);
+    setTimeout(function(){melt.style.filter='';},all*.41);
 
     /* each menu word is dragged up on its own string, trading its poster lettering for the quiet one */
     var slots=[].slice.call(root.querySelectorAll('nav.quiet a')),words=[].slice.call(cloud.querySelectorAll('a'));

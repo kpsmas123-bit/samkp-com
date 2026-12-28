@@ -21,6 +21,8 @@
 #tube iframe{position:absolute;left:1.6%;top:15.6%;width:97.1%;height:68.8%;border:0}
 #tube.link{background:none;opacity:1}
 #tube a{position:absolute;inset:0}
+#tube.tool{clip-path:none;background:#edddab;border-radius:6px;overflow:hidden;box-shadow:0 18px 44px rgba(40,14,0,.45)}
+#tube.tool iframe{left:0;top:0}
 </style></head>
 <body class="field">
 <script>
@@ -39,8 +41,8 @@ if(landed&&Date.now()-landed.at<9000&&!location.hash&&Math.abs(landed.w-document
 <h1 class="sr-only">Portfolio</h1>
 <main><div class="wall" id="wall"></div></main>
 <p class="end"><a href="contact.html">Get in touch</a></p>
-<details class="credits"><summary>Image credits</summary>
-<p>iMac: <a href="https://commons.wikimedia.org/wiki/File:IMac_G3_Indigo.jpg">Carl Berkeley</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, cut out, screen changed. Flat-screen TV: <a href="https://www.pexels.com/photo/6020432/">Yair Elgazar, Pexels</a>, screen changed. 1915 base map: U.S. Geological Survey.</p></details>
+<details class="credits"><summary>Image credit</summary>
+<p>iMac: <a href="https://commons.wikimedia.org/wiki/File:IMac_G3_Indigo.jpg">Carl Berkeley</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, cut out, screen changed.</p></details>
 
 <div class="catch" id="catch"></div>
 <aside class="info" id="info" role="dialog" aria-modal="true" aria-labelledby="ihead"><div id="ibody"></div></aside>
@@ -63,7 +65,7 @@ WINDOWS.forEach(function(v){
   v.bits.forEach(function(p,i){
     var t=p.el.firstChild,b=document.createElement('span');b.className='bob';b.style.cssText='--t:'+(6.5+i*37%30/10)+'s;--d:0s';
     b.appendChild(t);p.el.appendChild(b);v.room.appendChild(p.el);
-    if(p.go){b.appendChild(p.el.querySelector('.tag'));p.el.classList.add('goes');}
+    if(p.go||p.tool){b.appendChild(p.el.querySelector('.tag'));p.el.classList.add('goes');}
   });
   v.room.onclick=function(e){if(e.target===v.room)leave();};
   body.insertBefore(v.room,document.getElementById('info'));
@@ -76,18 +78,55 @@ WINDOWS.forEach(function(v){
   var p=find(BITS,'globe').el;Globe.attach(p.querySelector('img'),p);
   v.btn.addEventListener('keydown',function(e){var n=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(n&&!here){e.preventDefault();Globe.push(n);}});
 })();
+/* nothing lies over the words. The words keep their size while the pieces follow the window, so at some sizes they
+   would meet: whatever touches is eased apart, words and buttons staying put. If there is no room, all go a little smaller */
+function part(v,about,W,H){
+  var fixed=[],r;
+  [].forEach.call(about.children,function(e){
+    var g=document.createRange();g.selectNodeContents(e.tagName==='DETAILS'&&!e.open?e.firstElementChild:e);r=g.getBoundingClientRect();if(r.width)fixed.push([r.left-14,r.top-12,r.right+14,r.bottom+12]);});
+  r=document.getElementById('close').getBoundingClientRect();if(r.width)fixed.push([r.left-8,r.top,r.right+8,r.bottom]);
+  var home=v.bits.map(function(p){return p.box;}),k=1,best=null,least=1e9;
+  function rim(p,b){                 /* its outline as it hangs: tilted, bobbing, with its label */
+    var a=Math.abs(p.a)*Math.PI/180,w=(b[2]*Math.cos(a)+b[3]*Math.sin(a))/2+4,h=(b[3]*Math.cos(a)+b[2]*Math.sin(a))/2+5,x=b[0]+b[2]/2,y=b[1]+b[3]/2;
+    return [x-w,y-h,x+w,y+h+(p.go||p.tool?46:0)];
+  }
+  function push(a,b){                /* the shortest way for a to get clear of b */
+    var l=a[2]-b[0],q=b[2]-a[0],t=a[3]-b[1],d=b[3]-a[1],m=Math.min(l,q,t,d);
+    return m<=.5?null:m===l?[-l,0]:m===q?[q,0]:m===t?[0,-t]:[0,d];
+  }
+  for(;k>.6;k-=.05){
+    var B=home.map(function(b){return [b[0]+b[2]*(1-k)/2,b[1]+b[3]*(1-k)/2,b[2]*k,b[3]*k];}),n=0,left=1;
+    for(;n<240&&left;n++){
+      left=0;
+      v.bits.forEach(function(p,i){
+        var b=B[i];
+        for(var j=0;j<i;j++){var m=push(rim(p,b),rim(v.bits[j],B[j]));if(m){left+=Math.abs(m[0]+m[1]);b[0]+=m[0]/2;b[1]+=m[1]/2;B[j][0]-=m[0]/2;B[j][1]-=m[1]/2;}}
+      });
+      v.bits.forEach(function(p,i){
+        var b=B[i],o;
+        fixed.forEach(function(f){var m=push(rim(p,b),f);if(m){left+=Math.abs(m[0]+m[1]);b[0]+=m[0];b[1]+=m[1];}});
+        o=rim(p,b);b[0]+=Math.max(0,6-o[0])-Math.max(0,o[2]-W+6);b[1]+=Math.max(0,6-o[1])-Math.max(0,o[3]-H+6);
+      });
+    }
+    if(left<least){least=left;best=B;}
+    if(!left)break;
+  }
+  v.bits.forEach(function(p,i){p.box=best[i];});
+}
 /* where everything floats: sizes are hundredths-and-a-bit of a 160 by 90 screen, so nothing is squashed; one column pair on a phone */
 function float(v){
   var W=v.room.clientWidth,H=innerHeight,u=Math.min(W/160,H/90),y=[0,0],small=phone.matches,about=v.room.firstChild;
   about.style.width=small?'':Math.max(300,u*38)+'px';
   if(small)y[0]=y[1]=about.offsetHeight;
   v.bits.forEach(function(p,i){
-    var s=p.el.style,w=p.at[2]*u,h,x,t;
+    var w=p.at[2]*u,h,x,t;
     if(small){
       var c=y[0]<=y[1]?0:1;solo=v.bits.length<2;w=(solo?.88:p.h>p.w*1.5?.27:.43)*W;h=w*p.h/p.w;x=W*(solo?.5:c?.735:.265)-w/2;t=y[c];y[c]+=h+(p.go?70:26);
     }else{h=w*p.h/p.w;x=W*p.at[0]/100-w/2;t=H*p.at[1]/100-h/2;}
-    s.left=x+'px';s.top=t+'px';s.width=w+'px';p.box=[x,t,w,h];
+    p.box=[x,t,w,h];
   });
+  if(!small)part(v,about,W,H);
+  v.bits.forEach(function(p){var s=p.el.style,b=p.box;s.left=b[0]+'px';s.top=b[1]+'px';s.width=b[2]+'px';});
   if(small){var end=v.room.querySelector('.end-pad')||v.room.appendChild(document.createElement('i'));end.className='end-pad';end.style.cssText='position:absolute;left:0;width:1px;height:40px;top:'+Math.max(y[0],y[1])+'px';}
 }
 /* bring one piece of a room up close */
@@ -157,7 +196,8 @@ function tell(){
     h='<h2 id="ihead">'+esc(p.name)+'</h2><p class="who">'+esc(v.name)+'</p><div class="links">'+
       (p.back?'<button type="button" class="act" id="flip">Flip it over</button>':'')+
       (p.yt?'<a href="https://www.youtube.com/watch?v='+p.yt+'" target="_blank" rel="noopener">Watch on YouTube</a>':'')+
-      '<button type="button" class="act" id="out">Back to the '+(v.paper||(v.room?'gallery':'window'))+'</button></div>'+(p.yt?'<p class="say">'+FILM+'</p>':'')+thumbs(v,p);
+      (p.tool?'<a href="'+p.tool+'">'+(phone.matches?'Try it':'Open it full size')+'</a>':'')+
+      '<button type="button" class="act" id="out">Back to the '+(v.paper||(v.room?'gallery':'window'))+'</button></div>'+(p.yt?'<p class="say">'+FILM+'</p>':p.say?'<p class="say">'+esc(p.say)+'</p>':'')+thumbs(v,p);
   }
   ibody.innerHTML=h;
   var f=document.getElementById('flip'),o=document.getElementById('out');
@@ -173,7 +213,10 @@ function mark(id,first){try{if(first){location.hash=id;pushed=true;}else history
    allowed to load here, the screen becomes a link to the video instead */
 var tube=null,barred=false,settling=0;
 function off(){cancelAnimationFrame(settling);if(tube){tube.remove();tube=null;}}
-function fit(){var r=up.el.getBoundingClientRect(),s=tube.style;s.left=r.left+scrollX+r.width*.102+'px';s.top=r.top+scrollY+r.height*.1184+'px';s.width=r.width*.6713+'px';s.height=r.height*.7155+'px';}
+function fit(){
+  if(up.tool){tube.style.cssText='position:fixed;left:3.5vw;top:7vh;width:58vw;height:86vh';
+    var f=tube.firstChild,w=tube.clientWidth,h=tube.clientHeight,s=Math.min(.8,w/(up.wide||1280));f.style.cssText='width:'+w/s+'px;height:'+h/s+'px;transform:scale('+s+');transform-origin:0 0';return;}
+  var r=up.el.getBoundingClientRect(),s=tube.style;s.left=r.left+scrollX+r.width*.102+'px';s.top=r.top+scrollY+r.height*.1184+'px';s.width=r.width*.6713+'px';s.height=r.height*.7155+'px';}
 function settle(then){
   cancelAnimationFrame(settling);
   var was='',same=0,p=up;
@@ -198,6 +241,16 @@ document.addEventListener('securitypolicyviolation',function(e){
   if(!/youtube/.test(e.blockedURI))return;
   barred=true;if(up&&up.yt)show();
 });
+/* a tool of mine, working, in place of its picture. It is read in and set inside the frame rather than linked, so it
+   also runs where pages can't be framed. On a phone it opens as a page instead */
+function work(){
+  var p=up;fetch(p.tool).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(h){
+    if(up!==p)return;
+    off();tube=document.createElement('div');tube.id='tube';tube.className='tool';
+    var f=document.createElement('iframe'),t=tube;f.title=p.name+', working demo';f.onload=function(){t.classList.add('on');};
+    f.srcdoc=h.replace('<html','<html class="embed"').replace(/(src|href)="(?=img\/)/g,'$1="'+p.tool.replace(/[^\/]*$/,''));t.appendChild(f);body.appendChild(tube);fit();
+  }).catch(function(){});
+}
 function drop(){off();if(up){if(here&&here.room)up.el.style.transform='';up.el.classList.remove('up','over');up=null;}body.classList.remove('deep');}
 function enter(v,user){
   var first=!here;
@@ -214,6 +267,7 @@ function lift(p,user,play){
   drop();up=p;p.el.classList.add('up');body.classList.add('deep');look();say(250);
   if(user)mark(p.id,false);
   if(p.yt)settle(function(){show(play);});
+  if(p.tool&&!phone.matches)settle(work);
 }
 function back(){drop();look();say(250);mark(here.id,false);}
 function shut(){
@@ -254,6 +308,7 @@ addEventListener('keydown',function(e){
 addEventListener('hashchange',read);
 addEventListener('resize',function(){hang();look();if(tube)settle(fit);});
 if(location.hash)read();
+document.fonts.ready.then(function(){if(here&&here.room&&!up)float(here);});   /* the words may have changed size */
 
 /* came down the wormhole: pick up the sway where that picture left it, then lift the picture away */
 (function(){

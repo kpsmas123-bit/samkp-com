@@ -3,17 +3,17 @@
 var Gallery=(function(){
 /* ---- the work. Edit words here. ---- */
 var PROJECTS={
-  terrain:{who:'Independent research, ongoing',say:'An open-source tool evaluating strategic labor leverage across all 3,143 U.S. counties.',links:[['Open Terrain','https://laborterrain.org']]},
-  jobs:{who:'Union and labor movement jobs, by sector',say:''},
   map:{who:'Election results and policy maps',say:'Berkeley elections by precinct since 2014, the big races across Alameda County, and 600-foot buffers around Berkeley childcare centers. Spin the globe for 2024 results in the Bay Area, Berkeley, and California.'},
   count:{who:'Berkeley City Council, D1, 2026',say:'Certified results of the ranked-choice count, from the Alameda County Registrar of Voters. Daria Wrubel won by 162 votes.',links:[['Watch the rounds','d1/index.html']]},
-  cecilia:{name:'this campaign',who:'Berkeley City Council, D7, 2024',say:'I led Cecilia’s fundraising and parts of our student outreach, and helped her craft political and communications strategy to bridge the student-resident gap.'},
-  kara:{name:'this campaign',who:'Oakland City Council, D2, 2025',say:'As Kara’s Communications Director, I helped Kara develop her personal narrative as a first-time candidate, and I developed all her graphic designs, website, and other communication materials.'},
+  cecilia:{name:'this campaign',who:'Berkeley City Council, D7, 2024',say:'I led Cecilia’s fundraising and parts of our student outreach, and helped her craft political and communications strategy to bridge the student-resident gap.',
+    with:['SEIU 1021, UAW Region 6, California Working Families Party, Alameda County Green Party, Cal Young Democratic Socialists of America, East Bay Democratic Socialists of America, Our Revolution East Bay, Wellstone Democratic Renewal Club, Cal Berkeley Democrats, Berkeley People’s Alliance, Berkeley Tenants Union, Telegraph for People, ACCE Action, 350 Bay Area Action, REAL Action, Gen-Z for Change, Evolve California, LPAC, LGBTQ+ Victory Fund, Daily Californian Editorial Board','Pamela Y. Price, Nikki Fortunato Bas, Kate Harrison, Jovanka Beckles, Noelia Corzo, Ana Vasudeo, Leah Simon-Weisberg, Soli Alpert, Robin D. López, Victor Aguilar Jr., George Syrop, Alfred Twu']},
+  kara:{name:'this campaign',who:'Oakland City Council, D2, 2025',say:'As Kara’s Communications Director, I helped Kara develop her personal narrative as a first-time candidate, and I developed all her graphic designs, website, and other communication materials.',
+    with:['Alameda Labor Council, SEIU 1021, IFPTE 21, IAFF Local 55, OEA, ACCE, Oakland Rising Action, APEN Action, Wellstone Democratic Renewal Club, Sierra Club, California Working Families Party, CWA Strong, NUHW, East Bay Action, Oakland Tenants Union','AG Rob Bonta, Asm. Mia Bonta, Mayor Kevin Jenkins, Sup. Nikki Fortunato Bas']},
   gould:{name:'this campaign',who:'Emeryville City Council, 2024',say:'I built Sam’s messaging from scratch, then designed the logo, mailers, door hangers, and signs that carried it.',
     with:['Alameda Labor Council, UNITE HERE 2, IAFF Local 55, East Bay Stonewall Democratic Club, LYDEB, East Bay YIMBY, Moms Demand Action, East Bay for Everyone']},
   ousd:{who:'School board, Districts 2 and 4, 2026',say:'Mailer in English and Chinese for the Wellstone Democratic Renewal Club PAC.'},
   andrew:{who:'Berkeley City Council, D5, 2024',say:'Website and mailer design.',aside:'design work does not reflect my support'},
-  daria:{name:'this campaign',who:'Berkeley City Council, D1, 2026',say:'As Daria’s campaign manager, I ran her campaign and its communications, and designed the logo, website, mailers, and door hangers. She won by 162 votes.'},
+  daria:{name:'this campaign',who:'Berkeley City Council, D1, 2026',say:'I was Daria’s campaign manager, and in that role did communications, graphic design, web management, volunteer recruitment and management, PDI management and mailer targeting, and just about everything else it takes to run a winning local campaign.'},
   thao:{who:'Oakland, 2024',say:'Mailer design, in English and Chinese.',aside:'design work does not reflect my support'}
 };
 var FILM='Script, coordination, and production by Sam Kaplan Pettus. Videography, editing, and production by <a href="https://www.davesuchanek.com/">Dave Suchanek</a>.';
@@ -22,40 +22,33 @@ var W='assets/work-samples/',P='assets/portfolio/';
    is behind the glass, where the opening sits inside its
    frame, and the shape of the opening when it isn't square. Every frame is cut from one real photograph */
 var WINDOWS=[
-  {id:'daria',name:"Daria Wrubel",frame:'kara',cap:"Daria Campaign Management and Comms",at:[7, 1, 35],back:'transparent',w:1100,h:1040,hole:[0,0,100,100],ar:1.0577,
+  {id:'daria',name:"Daria Wrubel",frame:'kara',cap:"Daria Campaign Management and Comms",at:[1, 1, 30.5],back:'transparent',w:1100,h:1040,hole:[0,0,100,100],ar:1.0577,
     /* no frame: a little set that floats together, and opens into a gallery of its own (room, below).
        Laptop, door hanger, and a mailer going into a sketched mailbox */
     set:[['daria-website',0,3,68,-1.4],['daria-hanger',69,4,28,3],['daria-mailbox',8,41,58,.6]]},
-  {id:'count',name:"District 1 results",cap:"D1 Ranked Choice Results",go:'d1/index.html',at:[52, 5.5, 46.5],back:'#081A44',w:1500,h:868,hole:[13.469,5.591,52.053,50.599],ar:1.7778,   /* a TV studio, on a TV */
+  {id:'count',name:"District 1 results",cap:"D1 Ranked Choice Results",go:'d1/index.html',at:[35.5, 2.5, 41],back:'#081A44',w:1500,h:868,hole:[13.469,5.591,52.053,50.599],ar:1.7778,   /* a TV studio, on a TV */
     host:[71.5,15.4,4.4]},   /* him: left edge, width, and how far his feet stand up from the bottom */
-  {id:'terrain',name:"Terrain",paper:'paper',cap:"Personal Labor Research",at:[13, 39, 27],back:'transparent',w:1200,h:1440,hole:[0,0,100,100],ar:.8333},
-  /* the jobs board is off the wall for now (Dec 2026). To bring it back, uncomment this line and its picture below, and move Terrain to 4 and the globe to 70.5
-  {id:'jobs',name:"Labor jobs board",frame:'kara',cap:"Labor Jobs Board",go:'https://laborterrain.org/output/jobs.html',at:[42.5, 39.5, 14],back:'transparent',w:780,h:1610,hole:[0,0,100,100],ar:.4845,set:[['jobs-board',0,0,100,2]]}, */
-  {id:'map',name:"Mapping Projects",frame:'kara',cap:"Mapping Projects",at:[62.5, 39, 21.5],back:'transparent',w:931,h:1293,hole:[0,0,100,100],ar:0.7200,
+  {id:'map',name:"Mapping Projects",frame:'kara',cap:"Mapping Projects",at:[81, 1, 17],back:'transparent',w:931,h:1293,hole:[0,0,100,100],ar:0.7200,
     /* an old globe with election results on it, which turns (globe.js). It opens into three maps, and each of those (go, below) opens its page */
     set:[['globe',0,0,100,0]]},
-  {id:'kara',name:"Kara Murray-Badal",cap:"Kara for Oakland D2",at:[4, 81, 44],back:'transparent',w:1200,h:860,hole:[0,0,100,100],ar:1.3953,
+  {id:'kara',name:"Kara Murray-Badal",cap:"Kara for Oakland D2",at:[13, 81, 33],back:'transparent',w:1200,h:860,hole:[0,0,100,100],ar:1.3953,
     /* a set, like Daria's */
     set:[['kara-website',25.5,2,50,1.2],['kara-story',10,39,44,-1.6],['door-hanger',67,19,18.5,4]]},
-  {id:'cecilia',name:"Cecilia Lunaparra",paper:'book',under:1,cap:"Cecilia for Berkeley D7",at:[52, 83.5, 43],back:'transparent',w:1023,h:560,hole:[0,0,100,100],ar:1.8268},   /* an open book; under: the picture lies beneath the pieces */
+  {id:'cecilia',name:"Cecilia Lunaparra",under:1,cap:"Cecilia for Berkeley D7",at:[53, 83, 35],back:'transparent',w:1023,h:560,hole:[0,0,100,100],ar:1.8268,
+    set:[['cecilia-video',4.4,15.5,42.5,-.6],['back-to-back',54.2,12.5,40,1.8]]},   /* an open book; under: the picture lies beneath the pieces */
   /* other work: loose sets, like Kara's */
-  {id:'gould',name:"Sam Gould",frame:'kara',cap:"Sam Gould for Emeryville",other:'Other work',at:[4, 131, 43],back:'transparent',w:1200,h:900,hole:[0,0,100,100],ar:1.3333,
+  {id:'gould',name:"Sam Gould",frame:'kara',cap:"Sam Gould for Emeryville",other:'Other work',at:[1, 131, 23.5],back:'transparent',w:1200,h:900,hole:[0,0,100,100],ar:1.3333,
     set:[['gould-yard-sign',55,1,43,2],['gould-mailer',0,5,62,-1.6],['gould-spread',36,45,63,1.2]]},
-  {id:'ousd',name:"Oakland school board",frame:'kara',cap:"Oakland school board mailer",at:[56, 132, 36],back:'transparent',w:1000,h:850,hole:[0,0,100,100],ar:1.1765,
+  {id:'ousd',name:"Oakland school board",frame:'kara',cap:"Oakland school board mailer",at:[28, 131, 20],back:'transparent',w:1000,h:850,hole:[0,0,100,100],ar:1.1765,
     set:[['ousd-mailer',25,41,74,1.8,'back'],['ousd-mailer',0,1,78,-1.8]]},
-  {id:'andrew',name:"Todd Andrew",frame:'kara',cap:"Todd Andrew for Berkeley D5",at:[9, 173, 34],back:'transparent',w:1000,h:850,hole:[0,0,100,100],ar:1.1765,
+  {id:'andrew',name:"Todd Andrew",frame:'kara',cap:"Todd Andrew for Berkeley D5",at:[52, 131, 20.5],back:'transparent',w:1000,h:850,hole:[0,0,100,100],ar:1.1765,
     set:[['andrew-mac',0,3,49,0],['andrew-letter',43,0,57,2],['andrew-front',34,46,60,-1.6]]},
-  {id:'thao',name:"No on the Thao recall",frame:'kara',cap:"No on the Thao recall",at:[56, 173, 34],back:'transparent',w:1000,h:850,hole:[0,0,100,100],ar:1.1765,
+  {id:'thao',name:"No on the Thao recall",frame:'kara',cap:"No on the Thao recall",at:[76.5, 131, 20.5],back:'transparent',w:1000,h:850,hole:[0,0,100,100],ar:1.1765,
     set:[['thao-mailer',25,3,74,1.8,'back'],['thao-mailer',0,43,74,-2]]}
 ];
 /* the collage. id, window, name, image, width, height, then inside the window:
    left, top, width (hundredths of the opening), tilt; extras. Later ones sit on top. */
 var BITS=[
-  /* ['jobs-board','jobs','Labor jobs board',P+'phone-jobs-board.webp',780,1610,50,50,50,0], */
-  ['terrain-method','terrain','How the model works',P+'paper-method.webp',1000,1294,9.94,4.04,83.33,-1.9],
-  ['terrain-theory','terrain','Theory of change',P+'paper-theory.webp',1000,1294,7.13,5.68,83.33,1.4],
-  ['terrain-spread','terrain','Every county, by leverage',P+'paper-results.webp',1000,1294,9.10,4.55,83.33,-0.9],
-  ['terrain-paper','terrain','Working paper',P+'paper-cover.webp',1000,1294,8.16,5.10,83.33,0.2],
   /* Kara's pieces hang in her own gallery: middle of the piece across and down the screen (in hundredths), then width */
   ['kara-story','kara','Kara’s Story',P+'tv-kara-story.webp',1184,882,14.5,26,34,-1.2,{yt:'iKwJpISDKNo',bare:1}],
   ['door-hanger','kara','Door hanger',P+'kara-hanger.webp',329,925,33.3,31,12.5,2,{bare:1}],
@@ -67,10 +60,18 @@ var BITS=[
   ['chinatown-hanger','kara','Chinatown mailer',P+'kara-chinatown.webp',1365,743,66.5,80,25,1.4,{back:P+'kara-chinatown-back.webp'}],
   ['kara-vision','kara','Kara’s Vision',P+'tv-kara-vision.webp',1184,882,87,78,28,.8,{yt:'LD3Ols5PFXg',bare:1}],
   ['kara-yard-sign','kara','Yard sign',P+'kara-sign.webp',1059,793,67.5,54,17,-1.6],
-  ['back-to-back','cecilia','Back to back',P+'cecilia-back-to-back.webp',862,775,54.2,12.5,40,1.8],
-  ['cecilia-video','cecilia','Cecilia Lunaparra for Berkeley District 7',P+'tv-cecilia.webp',1184,882,4.4,15.5,42.5,-.6,{yt:'KsRctf88LmQ',bare:1}],
+  ['back-to-back','cecilia','Back to back',P+'cecilia-back-to-back.webp',862,775,86,27,20,1.8],
+  ['cecilia-video','cecilia','Cecilia Lunaparra for Berkeley District 7',P+'tv-cecilia.webp',1184,882,15.5,29,26,-.6,{yt:'KsRctf88LmQ',bare:1}],
+  /* small snapshots: these files are only about 250 pixels wide, so they hang small */
+  ['cec-forum','cecilia','Candidate forum',P+'photo-28.webp',248,158,10,71,14,-1.8],
+  ['cec-party','cecilia','House party',P+'photo-25.webp',246,164,27,82,14,1.6],
+  ['cec-coalition','cecilia','Coalition event',P+'photo-26.webp',226,228,43,76,12.5,-1.2],
+  ['cec-rally','cecilia','Rally',P+'photo-23.webp',208,278,58,79,11,1.8],
+  ['cec-team','cecilia','Field team',P+'photo-27.webp',252,175,74,80,14,-1.4],
+  ['cec-night','cecilia','Election night',P+'photo-29.webp',241,260,90,66,11.5,-1.6],
   /* Daria's gallery, laid out like Kara's */
   ['daria-website','daria','Campaign website',P+'daria-laptop.webp',1190,710,13,20,25,-1.2,{bare:1}],
+  ['three-reasons','daria','Three reasons',P+'daria-reasons.webp',1200,750,50,12,17,-1,{tool:'three-reasons/index.html',tag:'Scroll through it',say:'A section I designed for Daria’s campaign website. Scroll, and each reason slides up over the last.'}],
   ['daria-hanger','daria','Door hanger',P+'daria-hanger.webp',372,963,28.5,25,12,2,{bare:1,back:P+'daria-hanger-back.webp'}],
   ['daria-mailbox','daria','In the mail',P+'daria-mailbox.webp',809,819,89.5,24,20,.8,{bare:1}],
   ['office-website','daria','Council office website',P+'daria-office.webp',1265,706,69,14,24,1.2],
@@ -81,7 +82,7 @@ var BITS=[
   ['maio-mailer','daria','Linda Maio mailer',P+'daria-maio.webp',1247,679,48,86,22,1.2],
   ['logo-sheet','daria','Logo sheet',P+'daria-logos.webp',1059,793,68.5,68,17,1.4],
   ['drop-flock','daria','Drop Flock page',P+'daria-flock.webp',1233,868,89,56,20,-1.4],
-  ['matching-funds','daria','Matching-funds tool',W+'7.webp',1106,600,88,84,22,1.2],
+  ['matching-funds','daria','Matching-funds tool',W+'7.webp',1106,600,88,84,22,1.2,{tool:'matching-funds/index.html',say:'Berkeley’s public financing program asks contributors to sign a short receipt so their donation can be matched 6-to-1. Traditionally that meant printing, signing, scanning, and emailing it back. This form does the same thing online: fill it out, sign on your screen, and submit, no printer or scanner needed. After I designed this native, custom version, many campaigns in Berkeley started popping up with paid third-party versions. This copy is a demo, so nothing you type is sent or saved.'}],
   ['d1-final','count','The result',P+'d1-tv-race.webp',1160,820,0.000,0.000,58.000,0,{flat:1}],
   ['d1-precincts','count','By precinct',P+'d1-tv-map.webp',850,610,57.500,0.000,42.500,0,{flat:1}],
   ['d1-rounds','count','Round by round',P+'d1-tv-rounds.webp',850,220,57.500,53.333,42.500,0,{flat:1}],
@@ -134,7 +135,7 @@ WINDOWS.forEach(function(v,i){
     b.setAttribute('aria-label',p.name);
     b.style.cssText='--a:'+p.a+'deg;left:'+p.at[0]+'%;top:'+p.at[1]+'%;width:'+p.at[2]+'%';
     var im=function(src,c){return '<img'+(c||'')+' src="'+src+'" alt="" width="'+p.w+'" height="'+p.h+'"'+(i>2?' loading="lazy"':'')+' draggable="false">';};
-    b.innerHTML='<span class="turn">'+im(p.src)+(p.back?im(p.back,' class="back"'):'')+'</span>'+(p.go?'<span class="tag">'+esc(p.name)+'</span>':'');
+    b.innerHTML='<span class="turn">'+im(p.src)+(p.back?im(p.back,' class="back"'):'')+'</span>'+(p.go||p.tool?'<span class="tag">'+esc(p.tag||(p.tool?'Try the '+p.name.toLowerCase():p.name))+'</span>':'');
     if(!v.set)v.view.appendChild(b);p.el=b;
   });
   if(v.other){v.head=document.createElement('h2');v.head.className='other';
@@ -233,7 +234,7 @@ function puppet(v){
    really ends with, label included: the labels keep their size when the pictures shrink, so a fixed spot would overlap.
    at: left, top and width in hundredths of the wall; tops only count against the first piece of the same row */
 function hang(){
-  var u=wall.clientWidth/100,small=phone.matches,gap=small?36:36+2.4*u,foot=0,end=0,row=0,from=-99,PH={terrain:[10,80],jobs:[27,46],kara:[0,100],count:[0,100],map:[20,60],cecilia:[2,96],daria:[6,88],gould:[2,96],ousd:[6,88],andrew:[8,84],thao:[8,84]};
+  var u=wall.clientWidth/100,small=phone.matches,gap=small?36:26+1.4*u,foot=0,end=0,row=0,from=-99,PH={kara:[0,100],count:[0,100],map:[20,60],cecilia:[2,96],daria:[6,88],gould:[2,96],ousd:[6,88],andrew:[8,84],thao:[8,84]};
   WINDOWS.forEach(function(v){
     var x=v.at[0],w=v.at[2],fresh=small||v.at[1]-from>20,cap=v.el.querySelector('.cap');
     if(fresh){from=v.at[1];row=foot?foot+gap:small?0:from*u;}

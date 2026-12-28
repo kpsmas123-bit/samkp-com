@@ -9,7 +9,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* the header itself is in header.css, shared by every page */
 .top{z-index:5;transition:opacity .4s}
 
-main{position:relative;max-width:1320px;margin:0 auto;padding:22px 40px 90px}
+main{position:relative;max-width:clamp(880px,116vh,1320px);margin:0 auto;padding:22px 40px 90px}
 .wall{position:relative;transform-origin:0 0;transition:transform 1s cubic-bezier(.6,.02,.15,1)}
 .win{position:absolute;transition:opacity .6s}
 .other{position:absolute;left:0;right:0;text-align:center;font:400 clamp(26px,2.2vw,34px)/1.15 var(--body-font),Georgia,serif;color:var(--cream);transition:opacity .6s}
@@ -45,6 +45,8 @@ main{position:relative;max-width:1320px;margin:0 auto;padding:22px 40px 90px}
 .guy{position:absolute;height:auto;z-index:4;pointer-events:none;transition:opacity .5s}
 /* a paper wall label under each piece */
 .cap{display:block;position:relative;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 20px);padding:5px 13px 6px;font-weight:600;font-size:17px;line-height:1.35;margin-top:10px;color:var(--ink);background:var(--card-bg);border-radius:1px;box-shadow:0 1px 2px rgba(40,14,0,.3),0 5px 12px rgba(40,14,0,.24);transition:opacity .3s,background-color .2s;text-align:center;pointer-events:none}
+@media(min-width:761px){.cap{font-size:16px;max-width:max(100% + 16px,11em);text-wrap:balance}.win:first-child .cap{max-width:14.5em}}
+@media(min-width:761px) and (max-width:1000px){.cap{font-size:14.5px;padding:4px 8px 5px;max-width:max(100%,9em)}}
 @media(hover:hover){.win:hover .cap{background:var(--gold)}.win.on .bit:hover{transform:rotate(0) scale(1.03);z-index:30}}
 
 /* a set: loose things floating together where a frame would be */
@@ -66,6 +68,7 @@ main{position:relative;max-width:1320px;margin:0 auto;padding:22px 40px 90px}
 .room .bit.bare img{box-shadow:none;filter:drop-shadow(0 12px 16px rgba(40,14,0,.36))}
 /* a piece that opens a page of its own says where it goes */
 .room .bit .tag{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:12px;white-space:nowrap;padding:5px 13px 6px;font-weight:600;font-size:17px;line-height:1.35;color:var(--ink);background:var(--card-bg);border-radius:1px;box-shadow:0 1px 2px rgba(40,14,0,.3),0 5px 12px rgba(40,14,0,.24);transition:background-color .2s}
+.up .tag{opacity:0}
 .room .bit.goes{cursor:pointer}.room .bit.goes:hover .tag,.room .bit.goes:focus-visible .tag{background:var(--gold)}
 @media(hover:hover){.room .bit:not(.up):hover,.room .bit:focus-visible{z-index:5}.room .bit:not(.up):hover{transform:rotate(0) scale(1.04)}}
 .room .bit.up{z-index:20;cursor:default}.room .bit.up.two{cursor:pointer}.room .bit.up .bob{animation:none}
@@ -78,7 +81,7 @@ main{position:relative;max-width:1320px;margin:0 auto;padding:22px 40px 90px}
 .about details{margin-top:10px;font-size:15px;line-height:1.5}.about summary{cursor:pointer;padding:6px 0}
 .about details[open]{background:var(--field);max-height:44vh;overflow-y:auto;padding:0 10px 10px}
 .about details p{margin-top:6px}
-.inroom .win.on{opacity:.05;z-index:auto}
+.inroom .win.on{opacity:.05;z-index:auto}.inroom .win.on.under .wood{opacity:0}.under .wood{transition:opacity .4s}
 
 /* zoomed in on one piece */
 .zoomed .top{opacity:0;pointer-events:none}

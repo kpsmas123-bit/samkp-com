@@ -48,6 +48,16 @@ body{overflow-x:hidden}
 .cv-entry-role{font-family:Poppins,sans-serif;font-size:12px;font-weight:600;opacity:.75;margin-top:2px}
 .cv-entry-desc{font-size:15px;line-height:1.55;margin-top:8px;opacity:.9}
 
+.cv-more{margin-top:4px}
+.cv-more summary{display:inline-flex;align-items:center;gap:7px;padding:8px 0;cursor:pointer;list-style:none;font-family:Poppins,sans-serif;font-size:12px;font-weight:600;color:var(--cream)}
+.cv-more summary::-webkit-details-marker{display:none}
+.cv-more summary::after{content:"";width:6px;height:6px;margin-top:-4px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:transform .25s}
+.cv-more[open] summary::after{margin-top:3px;transform:rotate(225deg)}
+.cv-more summary:hover{text-decoration:underline;text-underline-offset:4px}
+.cv-more summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.cv-more ul{margin:2px 0 4px;padding-left:18px;font-size:15px;line-height:1.5;opacity:.9}
+.cv-more li{margin-bottom:6px;list-style:disc}
+
 .cv-inline{font-family:Poppins,sans-serif;font-size:13px;font-weight:600;line-height:2;letter-spacing:.03em;opacity:.9}
 
 .cv-clip{border-left:3px solid var(--gold);padding-left:18px;margin-bottom:20px}
@@ -105,7 +115,7 @@ body{overflow-x:hidden}
         <div class="cv-entry-date">Present</div>
       </div>
       <div class="cv-entry-role">Legislative Aide &middot; District 1</div>
-      <p class="cv-entry-desc">Handles communications, with a policy focus on housing, safe streets, homelessness, and more.</p>
+      <p class="cv-entry-desc">I focus on our communications and political strategy, as well as a policy focus on housing, safe streets, homelessness, and more.</p>
     </div>
     <div class="cv-entry reveal-el">
       <img class="cv-sticker left" src="assets/logos/cvp.png" alt="Civic Voice Partners" loading="lazy">
@@ -115,6 +125,7 @@ body{overflow-x:hidden}
       </div>
       <div class="cv-entry-role">Political Strategy &amp; Communications Consultant</div>
       <p class="cv-entry-desc">Backend and strategic support across five Bay Area campaigns. Coordinated 30+ events, created campaign materials, and directed communications.</p>
+      <details class="cv-more"><summary>Learn more</summary><ul><li>Coached candidates on public speaking and communication</li><li>Worked with candidates to find a campaign message that sounded like them</li><li>Wrote copy for emails, mailers, social media, websites, and walk pieces</li><li>Designed mailers, walk pieces, window signs, and websites</li><li>Ran direct mail with print and mail shops</li></ul></details>
     </div>
     <div class="cv-entry reveal-el">
       <img class="cv-sticker right rounded" src="assets/logos/daria.png" alt="Daria for Berkeley" loading="lazy">
@@ -142,6 +153,7 @@ body{overflow-x:hidden}
       </div>
       <div class="cv-entry-role">Policy and Finance Director</div>
       <p class="cv-entry-desc">Directed four student fellows on fundraising and statewide policy research. Raised $24,000 through multiple channels and maintained relationships with 30+ California legislators. Sat on the California Working Families Party steering committee.</p>
+      <details class="cv-more"><summary>Learn more</summary><ul><li>Designed and led a statewide policy advocacy strategy, and met with legislators and their staff</li><li>Hired, managed, and mentored a team of college and high school fellows</li><li>Raised money through major donors, email, call time, and outreach</li></ul></details>
     </div>
 
     <div class="cv-entry reveal-el">
@@ -152,6 +164,7 @@ body{overflow-x:hidden}
       </div>
       <div class="cv-entry-role">Fundraising Director &middot; District 7</div>
       <p class="cv-entry-desc">Executed 20+ fundraising events and raised $37,000 leveraging Berkeley&rsquo;s public financing program.</p>
+      <details class="cv-more"><summary>Learn more</summary><ul><li>Led outreach to community groups, including the Berkeley Student Cooperative and Berkeley fraternities</li><li>Staffed and briefed Cecilia for events, debates, and forums, and helped shape her message on complex issues</li><li>Worked with a professional crew to write, direct, and film a campaign video</li><li>Wrote copy for the campaign</li></ul></details>
     </div>
     <div class="cv-entry older reveal-el">
       <img class="cv-sticker right rounded" src="assets/logos/cityofberkeley.png" alt="City of Berkeley" loading="lazy">
@@ -161,6 +174,7 @@ body{overflow-x:hidden}
       </div>
       <div class="cv-entry-role">Chair</div>
       <p class="cv-entry-desc">Led commission expansion throughout the pandemic and established youth representation on environmental commission.</p>
+      <details class="cv-more"><summary>Learn more</summary><ul><li>Created two youth seats on Berkeley&rsquo;s Environment and Climate Commission, the first of their kind, with youth, city staff, school board directors, and councilmembers</li><li>Drafted the commission&rsquo;s official letters on climate change, student safety, and the pandemic response</li><li>Recruited new youth commissioners and kept the commission&rsquo;s records and correspondence</li></ul></details>
     </div>
     <div class="cv-entry older reveal-el">
       <img class="cv-sticker left" src="assets/logos/ymca-yg.png" alt="YMCA Youth &amp; Government" loading="lazy">
@@ -169,7 +183,8 @@ body{overflow-x:hidden}
         <div class="cv-entry-date">2018 &ndash; 2022</div>
       </div>
       <div class="cv-entry-role">74th California State Youth Governor</div>
-      <p class="cv-entry-desc">Presided over 3,000-delegate conference. Advocated on public health and nonprofit policy at the state level.</p>
+      <p class="cv-entry-desc">Presided over 3,000-delegate conference. Advocated on public health and nonprofit policy at the state and federal level.</p>
+      <details class="cv-more"><summary>Learn more</summary><ul><li>National Advocacy and Youth Voice Intern, 2022</li><li>Intern, California Youth &amp; Government, 2022</li></ul></details>
     </div>
   </section>
 
@@ -183,14 +198,6 @@ body{overflow-x:hidden}
       </div>
       <div class="cv-entry-role">BA, Political Science</div>
       <p class="cv-entry-desc">Concentration in comparative government with significant coursework in conflict resolution, international relations, and political psychology.</p>
-    </div>
-    <div class="cv-entry reveal-el">
-      <div class="cv-entry-head">
-        <div class="cv-entry-org">Terrain: A National Labor Organizing Strategic Model</div>
-        <div class="cv-entry-date">Ongoing</div>
-      </div>
-      <div class="cv-entry-role">Independent Research</div>
-      <p class="cv-entry-desc">An open-source tool evaluating strategic labor leverage across all 3,143 U.S. counties.</p>
     </div>
   </section>
 
@@ -210,6 +217,10 @@ body{overflow-x:hidden}
       <div class="cv-clip-pub">Berkeleyside &nbsp;&middot;&nbsp; Mar 2023</div>
       <div class="cv-clip-title"><a href="https://www.berkeleyside.org/2023/03/02/berkeley-youth-permanent-seat-on-city-climate-commission" target="_blank" rel="noopener">Berkeley youth win two seats on city climate commission</a></div>
       <p class="cv-clip-quote">&ldquo;One group of residents of our city that has really been left out of policy decisions are youth.&rdquo;</p>
+    </div>
+    <div class="cv-clip reveal-el">
+      <div class="cv-clip-pub">The Daily Californian &nbsp;&middot;&nbsp; Jan 2023</div>
+      <div class="cv-clip-title"><a href="https://www.dailycal.org/2023/01/18/councilmembers-harrison-kaplan-pettus-continue-push-for-ecc-youth-members" target="_blank" rel="noopener">Councilmember Kate Harrison, Sam Kaplan-Pettus continue push for ECC youth members</a></div>
     </div>
     <div class="cv-clip reveal-el">
       <div class="cv-clip-pub">Berkeley Daily Planet &nbsp;&middot;&nbsp; Oct 2022</div>
@@ -248,5 +259,7 @@ function initReveal(){
   });
 }
 initReveal();
+/* opening one moves everything below it, so the scroll reveals need measuring again */
+document.querySelectorAll('.cv-more').forEach(function(d){d.addEventListener('toggle',function(){ScrollTrigger.refresh();});});
 </script>
 </body></html>

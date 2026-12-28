@@ -1,0 +1,135 @@
+<!doctype html>
+<!-- The "three reasons" scroll that Sam designed for Daria Wrubel's campaign site, for samkp.com. Its buttons are switched off. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three reasons to rank Daria #1 — Sam Kaplan Pettus</title><meta name="robots" content="noindex">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Bitter:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{--green:#18623B;--green-deep:#0F4429;--cream:#EDDDAB;--gold:#DBB429;--display:"Young Serif",Georgia,serif;--body:Bitter,Georgia,serif}
+body{margin:0;background:var(--green-deep);color:var(--green);font-family:var(--body)}
+.home{position:fixed;z-index:9;right:16px;top:12px;padding:10px 16px;border-radius:300px;background:var(--cream);color:var(--green-deep);font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.embed .home{display:none}
+/* ---------- Component (scoped, drops into a Squarespace Code Block) ---------- */
+/* Vertical stack: each card is sticky at the top; the next one slides up over it as you scroll. */
+.dw-why{position:relative}
+.dw-why *{box-sizing:border-box}
+.dw-why__card{position:sticky;top:0;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;
+  padding:96px 24px 120px;gap:20px;border-radius:28px 28px 0 0;box-shadow:0 -18px 40px rgb(15 68 41 / .22);
+  transform-origin:50% 0;will-change:transform}
+.dw-why__card:first-child{border-radius:0;box-shadow:none}
+.dw-why__card--1{background:var(--green);color:var(--cream)}
+.dw-why__card--2{background:var(--gold);color:var(--green-deep)}
+.dw-why__card--3{background:var(--cream);color:var(--green)}
+.dw-why__card--cta{background:var(--green-deep);color:var(--cream)}
+.dw-why__shade{position:absolute;inset:0;background:#0b2e1c;opacity:0;pointer-events:none}
+.dw-why__eyebrow{position:absolute;top:40px;left:24px;right:24px;
+  font:600 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.dw-why__num{position:absolute;top:56px;right:-.06em;font:400 clamp(260px,78vw,620px)/1 var(--display);
+  -webkit-text-fill-color:transparent;-webkit-text-stroke:2px currentColor;opacity:.28;pointer-events:none;user-select:none}
+.dw-why__h{position:relative;margin:0;font:400 clamp(34px,11vw,112px)/.98 var(--display);
+  letter-spacing:-.015em;text-wrap:balance;max-width:11ch}
+.dw-why__line{position:relative;margin:0;font:400 clamp(19px,4.8vw,26px)/1.4 var(--body);max-width:30ch}
+.dw-why__more{position:relative;align-self:flex-start;background:none;border:0;padding:12px 0;min-height:44px;
+  font:600 16px/1 var(--body);color:inherit;text-decoration:underline;text-underline-offset:5px;cursor:pointer}
+.dw-why__more:focus-visible,.dw-why__btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.dw-why__card--2 .dw-why__more:focus-visible{outline-color:var(--green-deep)}
+.dw-why__ctas{display:flex;flex-wrap:wrap;gap:12px;position:relative}
+.dw-why__btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:300px;
+  font:600 17px/1 var(--body);text-decoration:none;border:2px solid var(--gold)}
+.dw-why__btn--primary{background:var(--gold);color:var(--green-deep)}
+.dw-why__btn--ghost{color:var(--cream)}
+.dw-why__rank{position:relative;font:400 clamp(17px,4.4vw,22px)/1.45 var(--body);max-width:32ch;margin:0;opacity:.9}
+
+.dw-why__sheet{border:0;padding:0;max-width:640px;width:100%;margin:auto auto 0;max-height:85svh;
+  border-radius:20px 20px 0 0;background:var(--cream);color:var(--green)}
+.dw-why__sheet::backdrop{background:rgb(15 68 41 / .6)}
+.dw-why__sheet-inner{padding:28px 24px 40px;display:flex;flex-direction:column;gap:16px}
+.dw-why__sheet h3{margin:0;font:400 28px/1.15 var(--display);text-wrap:balance}
+.dw-why__sheet p{margin:0;font:400 18px/1.6 var(--body)}
+.dw-why__close{align-self:flex-end;min-height:44px;padding:0 18px;border-radius:300px;border:2px solid var(--green);
+  background:none;color:var(--green);font:600 15px/1 var(--body);cursor:pointer}
+
+@media (min-width:768px){
+  .dw-why__card{padding:120px max(64px,8vw);border-radius:36px 36px 0 0}
+  .dw-why__eyebrow{left:max(64px,8vw);right:max(64px,8vw);top:48px}
+  .dw-why__num{font-size:min(56vw,640px);right:3vw;top:auto;bottom:-.1em}
+  .dw-why__sheet{margin:auto;border-radius:20px}
+}
+@media (prefers-reduced-motion:reduce){ .dw-why__card{transform:none!important} .dw-why__shade{opacity:0!important} }
+
+</style></head><body>
+<a class="home" href="../portfolio.html#daria">Back to portfolio</a>
+<section class="dw-why" aria-label="Three reasons to rank Daria #1">
+  <article class="dw-why__card dw-why__card--1" aria-label="Why rank Daria #1 · 1 of 3">
+    <div class="dw-why__eyebrow">Why rank Daria #1 · 1 of 3</div>
+    <div class="dw-why__num" aria-hidden="true">1</div>
+    <h2 class="dw-why__h">A Councilmember for everyone.</h2>
+    <p class="dw-why__line">Endorsed by people who don’t always agree with each other, or even with her, but <em>who trust her to deliver.</em></p>
+    <button class="dw-why__more" type="button" data-sheet="r1">Read more</button>
+    <div class="dw-why__shade"></div>
+  </article>
+  <article class="dw-why__card dw-why__card--2" aria-label="Why rank Daria #1 · 2 of 3">
+    <div class="dw-why__eyebrow">Why rank Daria #1 · 2 of 3</div>
+    <div class="dw-why__num" aria-hidden="true">2</div>
+    <h2 class="dw-why__h">The right balance on the issues.</h2>
+    <p class="dw-why__line">Honest, informed, and effective. Endorsed by Mayor Adena Ishii and former D1 Councilmember Linda Maio.</p>
+    <button class="dw-why__more" type="button" data-sheet="r2">Read more</button>
+    <div class="dw-why__shade"></div>
+  </article>
+  <article class="dw-why__card dw-why__card--3" aria-label="Why rank Daria #1 · 3 of 3">
+    <div class="dw-why__eyebrow">Why rank Daria #1 · 3 of 3</div>
+    <div class="dw-why__num" aria-hidden="true">3</div>
+    <h2 class="dw-why__h">Defending Berkeley’s progressive values.</h2>
+    <p class="dw-why__line">Daria got in this race to keep Trump’s influence out of Berkeley.</p>
+    <button class="dw-why__more" type="button" data-sheet="r3">Read more</button>
+    <div class="dw-why__shade"></div>
+  </article>
+  <article class="dw-why__card dw-why__card--cta" aria-label="Ranked-choice ballot · Nov 3">
+    <div class="dw-why__eyebrow">Ranked-choice ballot · Nov 3</div>
+    <div class="dw-why__num" aria-hidden="true">#1</div>
+    <h2 class="dw-why__h">Rank Daria #1.</h2>
+    <p class="dw-why__rank">Berkeley City Council, District 1. Berkeley’s public financing program matches eligible contributions from Berkeley residents 6 to 1.</p>
+    <div class="dw-why__ctas">
+      <a class="dw-why__btn dw-why__btn--primary" href="#" data-off>Donate</a>
+      <a class="dw-why__btn dw-why__btn--ghost" href="#" data-off>Get involved</a>
+    </div>
+    <div class="dw-why__shade"></div>
+  </article>
+  <dialog class="dw-why__sheet" id="r1"><div class="dw-why__sheet-inner">
+    <h3>Daria will be a Councilmember for everyone</h3>
+    <p>A Councilmember is most effective when they can build bridges, and Daria already has. She is endorsed by people and organizations who don't always agree with each other, or even with her, but <em>who trust her values, temperament, and dedication to deliver for our community.</em></p>
+    <p>Daria's degree in urban planning means she understands public policy, but with her graduate degree in counseling psychology, she also knows what it takes to bring people together.</p>
+    <button class="dw-why__close" type="button">Close</button></div></dialog>
+  <dialog class="dw-why__sheet" id="r2"><div class="dw-why__sheet-inner">
+    <h3>Daria advocates for the right balance on the issues</h3>
+    <p>We all know that there are some incredibly divisive issues facing our community. District 1 deserves a Councilmember who will listen to everyone’s concerns and work collaboratively to offer effective policy solutions.</p>
+    <p>Mayor Adena Ishii and longtime District 1 Councilmember Linda Maio have endorsed Daria because they know she has the personal and professional skills to make good decisions under pressure. The job of a Councilmember is not just to tell everyone what they want to hear: it’s to be honest, informed, and effective. Daria has proven she is the candidate most prepared to do the job.</p>
+    <button class="dw-why__close" type="button">Close</button></div></dialog>
+  <dialog class="dw-why__sheet" id="r3"><div class="dw-why__sheet-inner">
+    <h3>Daria will defend Berkeley’s progressive values</h3>
+    <p>Daria got in this race to keep Trump’s influence out of Berkeley. While hopefully the midterms bring us good news, Trump still has two more years in office. Berkeley needs to stay steadfast in defending our civil liberties and protecting our immigrant and marginalized communities.</p>
+    <p>Our policies need to reflect our values. We need to get rid of mass surveillance in Berkeley, backstop service cuts from the federal government, and take every possible moment to declare our solidarity with those most impacted by Trump’s inhumane policies.</p>
+    <button class="dw-why__close" type="button">Close</button></div></dialog>
+</section>
+<script>
+(()=>{document.querySelectorAll('.dw-why').forEach(root=>{
+  const cards=[...root.querySelectorAll('.dw-why__card')];
+  const calm=matchMedia('(prefers-reduced-motion: reduce)');
+  let ticking=false;
+  const update=()=>{ticking=false; if(calm.matches) return;
+    const vh=innerHeight;
+    cards.forEach((c,k)=>{const next=cards[k+1]; if(!next) return;
+      // progress 0 → 1 as the next card rises from the bottom of the screen to the top
+      const t=Math.min(1,Math.max(0,1-next.getBoundingClientRect().top/vh));
+      c.style.transform='scale('+(1-.06*t)+')';
+      c.querySelector('.dw-why__shade').style.opacity=(.35*t).toFixed(3);});};
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(update);}},{passive:true});
+  addEventListener('resize',update); update();
+  root.querySelectorAll('[data-sheet]').forEach(b=>b.addEventListener('click',()=>root.querySelector('#'+b.dataset.sheet).showModal()));
+  root.querySelectorAll('dialog').forEach(d=>{d.querySelector('.dw-why__close').addEventListener('click',()=>d.close());
+    d.addEventListener('click',e=>{if(e.target===d)d.close();});});
+});})();
+</script>
+<script>document.querySelectorAll('[data-off]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();});});</script>
+</body></html>

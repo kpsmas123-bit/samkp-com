@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Alameda County Precinct Map — Big Races</title>
+<link href="./vendor/maplibre-gl.css" rel="stylesheet" />
+<script src="./vendor/maplibre-gl.js"></script>
+<style>
+  :root { --peek: 112px; --panel: 372px; --bg:#efe5ca; --ink:#26312a; --muted:#5a5547; --line:#d5c69c;
+          --gold:#F2B417; --below:#b35806; --above:#2166ac; --neutral:#e3dabd; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); }
+  #app { display:grid; grid-template-columns:1fr var(--panel); height:100%; }
+  #map { position:relative; }
+  #panel { border-left:1px solid var(--line); background:#fff; overflow-y:auto; padding:16px 18px 48px; }
+  #controls { position:absolute; top:12px; left:12px; z-index:5; background:rgba(255,255,255,.96);
+    border:1px solid var(--line); border-radius:10px; padding:12px 14px; width:342px; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+  #controls h1 { font-size:14px; margin:0 0 2px; letter-spacing:.2px; }
+  #controls .sub { font-size:12.5px; color:var(--muted); margin-bottom:10px; }
+  label { display:block; font-size:12.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); margin:8px 0 3px; }
+  select { width:100%; padding:6px 8px; font-size:13px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  .modes { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
+  .modes button { flex:1 1 30%; font-size:12px; padding:6px 4px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; }
+  .modes button.active { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .modes button:disabled { opacity:.4; cursor:not-allowed; }
+  .ctrlbtn { width:100%; margin-top:6px; padding:6px; font-size:12px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; }
+  #legend { position:absolute; bottom:14px; left:12px; z-index:5; background:rgba(255,255,255,.96);
+    border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:12px; max-width:320px; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+  #legend .row { display:flex; align-items:center; gap:6px; margin:2px 0; }
+  #legend .sw { width:14px; height:14px; border-radius:3px; border:1px solid rgba(0,0,0,.15); flex:none; }
+  #nav { position:absolute; top:12px; right:12px; z-index:5; display:flex; gap:6px; }
+  #nav a, #nav button { font-size:12px; padding:6px 10px; border:1px solid var(--line); border-radius:8px;
+    background:rgba(255,255,255,.96); color:var(--ink); text-decoration:none; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.1); }
+  .dhead { display:flex; align-items:baseline; justify-content:space-between; gap:8px; border-bottom:2px solid var(--ink); padding-bottom:6px; margin-bottom:2px; }
+  .dhead h2 { font-size:17px; margin:0; }
+  .dhead .mem { font-size:12px; color:var(--muted); white-space:nowrap; }
+  .vintage { font-size:12.5px; color:var(--muted); margin:4px 0 14px; }
+  .contestTitle { font-size:14px; margin:4px 0 2px; }
+  .subtotal { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin:8px 0 16px; }
+  .subtotal .lbl, .card .lbl { font-size:12.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); margin-bottom:4px; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:8px 0 16px; }
+  .card.measure { background:#efe5ca; border-color:#d5c69c; }
+  .card.note { background:#f7e7bd; border-color:#dcc07a; color:#744800; font-size:12px; }
+  .card.prelim { background:#f7e7bd; border-color:#dcc07a; }
+  .card.prelim .lbl { color:#744800; }
+  .card.prelim b.hdr { font-size:13.5px; color:#5a3a00; }
+  .card.prelim .meta { font-size:12.5px; color:#744800; line-height:1.5; margin-top:4px; }
+  #prelimChip { display:none; margin-top:8px; font-size:12.5px; background:#f7e7bd;
+    border:1px solid #dcc07a; color:#744800; padding:6px 8px; border-radius:6px; line-height:1.45; }
+  .tabs { display:flex; gap:4px; margin:0 0 12px; border-bottom:1px solid var(--line); }
+  .tabs button { flex:1 1 0; font:inherit; font-size:12.5px; padding:7px 6px; cursor:pointer;
+    background:none; border:none; border-bottom:2px solid transparent; color:var(--muted); }
+  .tabs button.active { color:var(--ink); font-weight:600; border-bottom-color:var(--ink); }
+  .tabs button:focus-visible { outline:2px solid var(--above); outline-offset:-2px; }
+  .lrow { border-bottom:1px solid var(--line); padding:9px 2px; }
+  .lrow .top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .lrow .rn { font-weight:600; font-size:12.5px; }
+  .lrow .rv { font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .lrow .sub2 { font-size:12.5px; color:var(--muted); margin-top:2px; }
+  .lrow .mapped { font-size:10px; text-transform:uppercase; letter-spacing:.4px;
+    color:#2166ac; border:1px solid #d5c69c; background:#efe5ca; border-radius:4px; padding:1px 4px; }
+  .lrow button.golink { font:inherit; font-size:12.5px; color:#2166ac; background:none;
+    border:none; padding:0; cursor:pointer; text-decoration:underline; }
+  table.res { width:100%; border-collapse:collapse; font-size:13px; margin-top:4px; }
+  table.res td { padding:3px 2px; border-bottom:1px solid var(--line); }
+  table.res td.v { text-align:right; font-variant-numeric:tabular-nums; }
+  table.res td.p { text-align:right; color:var(--muted); width:48px; font-variant-numeric:tabular-nums; }
+  table.res tr.win td { font-weight:700; }
+  .bar { height:4px; background:#dccfa8; border-radius:2px; margin-top:3px; }
+  .bar > span { display:block; height:100%; border-radius:2px; }
+  .cityrow { display:block; width:100%; text-align:left; font:inherit; color:inherit; background:none;
+    border:none; border-bottom:1px solid var(--line); padding:8px 2px; cursor:pointer; }
+  .cityrow:hover .cn { text-decoration:underline; }
+  .cityrow:focus-visible { outline:2px solid var(--above); outline-offset:2px; }
+  .cityrow .top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .cityrow .cn { font-weight:600; font-size:13px; }
+  .cityrow .mv { font-size:12px; font-variant-numeric:tabular-nums; color:#33302a; }
+  .cityrow .sub2 { font-size:12.5px; color:var(--muted); margin-top:1px; }
+  .prec { margin:0 0 14px; }
+  .prec .ph { width:100%; text-align:left; font:inherit; color:inherit; background:none; border:none;
+    border-radius:6px; display:flex; align-items:baseline; justify-content:space-between; cursor:pointer; }
+  .prec .ph:hover .pid { text-decoration:underline; }
+  .prec .pid { font-weight:600; font-size:13px; }
+  .prec .turn { font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .prec.focus .pid { color:#26312a; }
+  .back { font-size:12px; color:#14665a; cursor:pointer; text-decoration:underline; background:none; border:none; padding:0; margin-bottom:8px; }
+  .dvrow { margin:8px 0; }
+  .dvrow .top { display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px; }
+  .dvrow .dev { font-weight:700; font-variant-numeric:tabular-nums; }
+  .dvbar { position:relative; height:10px; background:#e0d5b5; border-radius:3px; }
+  .dvbar .z { position:absolute; left:50%; top:-2px; bottom:-2px; width:1px; background:#9a9a94; }
+  .dvbar .seg { position:absolute; top:0; bottom:0; border-radius:3px; }
+  .credit { font-size:12.5px; color:var(--muted); margin-top:24px; line-height:1.5; }
+  a.src { color:#14665a; }
+  #about { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:30; display:none; align-items:center; justify-content:center; padding:16px; }
+  #about .box { background:#fff; border-radius:12px; padding:22px 24px; max-width:540px; max-height:86vh; overflow-y:auto; box-shadow:0 12px 44px rgba(0,0,0,.3); }
+  #about h2 { margin:0 0 6px; font-size:18px; }
+  #about p { font-size:13.5px; line-height:1.55; margin:8px 0; color:#33302a; }
+  #about ul { font-size:13px; line-height:1.5; color:#3d3a2e; padding-left:18px; margin:8px 0; }
+  #about .ok { margin-top:14px; padding:9px 16px; border-radius:8px; border:none; background:var(--ink); color:#fff; font-size:14px; cursor:pointer; }
+</style>
+<!-- after the page's own styles: these rules override the desktop layout -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./shared.css" />
+<link rel="stylesheet" href="./brand.css" />
+</head>
+<body>
+<noscript><div style="padding:24px;font:15px/1.6 -apple-system,Arial,sans-serif;max-width:640px">
+  <h2>Alameda County Precinct Map</h2>
+  <p>This interactive map needs JavaScript and a WebGL-capable browser. The underlying
+  results are plain JSON under <code>/data/county/</code> in the source repository.</p>
+</div></noscript>
+<div id="app">
+  <div id="map">
+    <!-- phone-only top bar: the floating control card covered 75% of the map -->
+    <div id="mbar">
+      <button id="mbarContest" type="button"><span class="k">Contest</span><span class="v">…</span></button>
+      <button id="mbarMode" type="button"><span class="k">Mode</span><span class="v">…</span></button>
+      <button id="mbarInfo" type="button" aria-label="About this map">ⓘ</button>
+    </div>
+    <div id="nav">
+      <a href="./index.html" title="Berkeley local races">Berkeley map</a>
+      <button id="aboutBtn" title="About this map" aria-label="About this map">ⓘ</button>
+    </div>
+    <div id="controls">
+      <h1>Alameda County by precinct</h1>
+      <div class="sub">Precinct-level results countywide for statewide offices, Congress,
+        state propositions and region-wide measures. Click a precinct or a city for detail.</div>
+      <label for="electionSel">Election</label>
+      <select id="electionSel"></select>
+      <label for="contestSel">Contest</label>
+      <select id="contestSel"></select>
+      <label>Map mode</label>
+      <div class="modes">
+        <button data-mode="winner" class="active">Winner</button>
+        <button data-mode="margin">Margin</button>
+        <button data-mode="turnout" id="turnoutBtn">Turnout</button>
+        <button data-mode="choice">% for a choice</button>
+        <button data-mode="deviation" title="Where a precinct voted clearly differently from the county">Stands out</button>
+        <button data-mode="partyreg" id="partyregBtn" title="Registered voters by party">Party reg</button>
+        <button data-mode="residual" id="residualBtn" title="Where a choice ran ahead of or behind what the precinct's party registration predicts">vs registration</button>
+      </div>
+      <div id="partyWrap" style="display:none">
+        <label for="partySel">Party</label>
+        <select id="partySel"></select>
+      </div>
+      <div id="choiceWrap" style="display:none">
+        <label for="choiceSel">Candidate / choice</label>
+        <select id="choiceSel"></select>
+      </div>
+      <div id="prelimChip"></div>
+      <div id="partyNote" style="display:none;margin-top:8px;font-size:12.5px;background:#f7e7bd;border:1px solid #dcc07a;color:#744800;padding:6px 8px;border-radius:6px"></div>
+      <button class="ctrlbtn" id="ctlDone">Done</button>
+      <button class="ctrlbtn" id="resetView">Reset view</button>
+      <button class="ctrlbtn" id="shareBtn">Copy link</button>
+    </div>
+    <div id="legend"></div>
+  </div>
+  <!-- On a phone the panel becomes a drag-up bottom sheet over a full-bleed map.
+       #sheet is display:contents on desktop, so the grid still sees #panel as its
+       own child and the desktop layout is untouched. -->
+  <div id="sheet">
+    <button id="sheetGrip" type="button" aria-label="Expand results" aria-expanded="false">
+      <span class="bar"></span><span class="lbl"></span>
+    </button>
+    <div id="panel"><div style="color:#5a5547;font-size:13px">Loading…</div></div>
+  </div>
+</div>
+<div id="ctlBackdrop"></div>
+
+<div id="about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+  <div class="box">
+    <h2 id="aboutTitle">About this map</h2>
+    <p>Precinct-level results for <b>every precinct in Alameda County</b>, for the contests on
+       essentially every ballot. Local races live on the <a href="./index.html">Berkeley map</a>.</p>
+<ul>
+      <li><b>Precinct IDs are not stable between elections</b> — each election uses the geometry
+          the county published for it. Results are never joined across elections.</li>
+      <li><b>A blank precinct is not always “not on this ballot.”</b> State law strips the
+          choices from any ballot type with fewer than ten ballots in a precinct, so a handful
+          of very small precincts have no result to show.</li>
+      <li><b>“Stands out” and “vs registration” map a difference, not a level</b> — how far a
+          precinct sits from the county average, or from what its party registration predicts.
+          Both only color a precinct when the gap clears 3 points <i>and</i> its own sampling
+          noise.</li>
+      <li><b>These are precinct patterns, not voter behavior.</b> A precinct registered 70%
+          Democratic voting 70% for a Democrat says nothing about which individuals did what.</li>
+    </ul>
+    <p style="font-size:12px;color:#5a5547">Sources, methods and known traps:
+       <a class="src" href="https://github.com/kpsmas123-bit/berkeley-precinct-map#readme" target="_blank" rel="noopener">the project README</a>.</p>
+    <button class="ok" id="aboutOk">Got it</button>
+  </div>
+</div>
+
+<script src="./shared.js"></script>
+<script>
+embedInit("county");
+/* names on the paper. They are plain text over the map, so they need no font server. */
+const PLACES = [["Berkeley",37.878,-122.285],["Oakland",37.795,-122.215],["Alameda",37.762,-122.262],["Albany",37.889,-122.299],["Emeryville",37.838,-122.297],["Piedmont",37.824,-122.231],["San Leandro",37.715,-122.158],["Castro Valley",37.712,-122.070],["Hayward",37.645,-122.085],["Union City",37.593,-122.035],["Newark",37.522,-122.035],["Fremont",37.540,-121.965],["Dublin",37.712,-121.905],["Pleasanton",37.660,-121.878],["Livermore",37.683,-121.765]];
+const MINOR = ["Albany","Emeryville","Piedmont","Alameda","Castro Valley","Dublin","Newark"];   // named only once there is room
+function drawPaper(){
+  
+  if(map.__named) return; map.__named = true;
+  PLACES.forEach(([name,lat,lng,turn])=>{
+    const el=document.createElement("div"); el.className="place";
+    if(MINOR.includes(name)) el.classList.add("minor"); const s=document.createElement("span"); s.textContent=name; if(turn) s.style.transform=`rotate(${turn}deg)`;
+    el.appendChild(s); new maplibregl.Marker({element:el}).setLngLat([lng,lat]).addTo(map); });
+  const far=()=>map.getContainer().classList.toggle("far", map.getZoom()<9.6);
+  map.on("zoom",far); far();
+}
+const DATA = "./data/county";
+// every contest of one election travels in one file, fetched once
+const PACKS = {};
+async function splitFile(base, rel){
+  PACKS[base] = PACKS[base] || fetch(`${DATA}/${base}/contests.json`).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); });
+  try { const v=(await PACKS[base])[rel]; if(!v) throw new Error("missing "+rel); return v; }
+  catch(e){ if(!(await PACKS[base].catch(()=>null))) delete PACKS[base]; throw e; }
+}
+
+// Okabe–Ito colourblind-safe qualitative palette, then neutral greys for overflow.
+const CAT = ["#1d5a7d","#E9A91C","#2f8468","#c77f97","#7fb2c9","#b8432a","#e6d667","#8f8872","#75588c","#4b463a"];
+const YESNO = { "YES":"#2f7a6b", "NO":"#d07a25" };
+const RAMP = ["#f3ead0","#d3d5ae","#8fb08c","#3f7a62","#1F3A2E"];
+const NEUTRAL = "#e3dabd", NODATA = "#dfd3b0";
+const MODES = ["winner","margin","turnout","choice","deviation","partyreg","residual"];
+/* Party registration comes from the California Statewide Database, joined to these
+   precincts by id (see ingest/fetch_registration.py). "npp" is their "dcl",
+   Declined to State — today's No Party Preference. */
+const PARTIES = [["dem","Democratic"],["rep","Republican"],["npp","No Party Preference"],
+                 ["aip","American Independent"],["grn","Green"],["lib","Libertarian"],
+                 ["paf","Peace & Freedom"],["oth","Other parties"]];
+const PARTY_LABEL = Object.fromEntries(PARTIES);
+const RESID_MAX = 0.10;    // ±10 pts saturates the residual scale
+const DEV_MAX = 0.15;      // ±15 pts saturates the diverging scale
+const MATERIAL = 0.03;     // 3-point materiality gate
+const OTHER = "Other candidates";
+
+const state = { election:null, contest:null, mode:"winner", choice:null, tab:"map", party:"dem",
+                city:null, focus:null, results:null, catalog:null, manifest:null, _geo:null };
+const TABS = ["map","latest"];
+let map, elections, citiesGeo;
+
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const esc  = s => String(s==null?"":s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sumv = ch => Object.values(ch||{}).reduce((a,b)=>a+b,0);
+const pct  = (n,d) => d? (100*n/d) : 0;
+const fmt  = n => (n==null?"—":n.toLocaleString());
+const fpct = (n,dp=1) => (n==null? "—" : n.toFixed(dp)+"%");
+
+function webglOK(){ try { const c=document.createElement("canvas");
+  return !!(window.WebGLRenderingContext && (c.getContext("webgl")||c.getContext("experimental-webgl"))); }
+  catch(e){ return false; } }
+function fatal(msg){ document.getElementById("panel").innerHTML =
+  `<div style="font-size:13.5px;line-height:1.6"><b>${esc(msg)}</b></div>`; }
+
+/* ---------- colour helpers ---------- */
+function rampColor(t){ t=Math.max(0,Math.min(1,t||0)); const i=t*(RAMP.length-1);
+  return mix(RAMP[Math.floor(i)], RAMP[Math.ceil(i)], i-Math.floor(i)); }
+function divColor(t){ t=Math.max(-1,Math.min(1,t||0));
+  return t>=0 ? mix(NEUTRAL,"#1d4a6b",t) : mix(NEUTRAL,"#7f3b08",-t); }
+function mix(a,b,t){ const pa=hex(a), pb=hex(b);
+  return "#"+[0,1,2].map(i=>Math.round(pa[i]+(pb[i]-pa[i])*t).toString(16).padStart(2,"0")).join(""); }
+function hex(h){ h=h.replace("#",""); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)); }
+
+/* ---------- contest helpers ---------- */
+const cat = () => state.catalog[state.contest] || {choices:[]};
+const countyTotal = n => (state.results.county_totals||{})[n] || {choices:{},cast:0};
+const cityTotal = (n,c) => ((state.results.city_totals||{})[n]||{})[c] || null;
+
+/** Top choices countywide, capped so a 20-candidate primary stays readable. */
+function topChoices(limit){
+  const t = countyTotal(state.contest).choices || {};
+  const ranked = Object.entries(t).sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
+  const all = (cat().choices||[]).filter(c=>ranked.includes(c)).length ? ranked : (cat().choices||[]);
+  return limit ? all.slice(0,limit) : all;
+}
+function colorMap(){
+  const c = cat(), m = {};
+  if(c.kind==="measure"){
+    (c.choices||[]).forEach(ch=>{ const k=ch.toUpperCase().replace(/^BONDS\s+/,"");
+      m[ch] = YESNO[k] || (k.startsWith("Y")?YESNO.YES : k.startsWith("N")?YESNO.NO : CAT[0]); });
+    return m;
+  }
+  const top = topChoices(7);
+  top.forEach((ch,i)=> m[ch]=CAT[i]);
+  m[OTHER] = "#9a9a94";
+  return m;
+}
+/** Winner of a precinct entry, lumping anything outside the top-7 into OTHER. */
+function winnerOf(choices, lumpSet){
+  let best=null, bv=-1;
+  for(const [k,v] of Object.entries(choices||{})) if(v>bv){ bv=v; best=k; }
+  if(best==null) return [null,0];
+  return [ (lumpSet && !lumpSet.has(best)) ? OTHER : best, bv ];
+}
+function marginOf(choices){
+  const v = Object.values(choices||{}).sort((a,b)=>b-a);
+  const d = sumv(choices);
+  if(!d || v.length<1) return null;
+  return (v[0]-(v[1]||0))/d;
+}
+/* Candidate slugs must survive across cycles. The county prefixes choices with the
+   party in some elections and not others — Lateefah Simon is "DEM - LATEEFAH SIMON"
+   in Nov 2024 and plain "Lateefah Simon" in Nov 2026 — so a link shared in one cycle
+   would otherwise break in the next. Links are WRITTEN without the party prefix and
+   READ tolerantly, which also keeps older prefixed links working. */
+const PARTY_PREFIX = /^[A-Z]{2,4}\s*-\s*/i;
+const SLUG_PARTY = /^(dem|rep|grn|lib|pf|ai|npp|aip|ref)-/;
+const bareSlug = c => slug(String(c).replace(PARTY_PREFIX, ""));
+function resolveChoice(slugged, choices){
+  if(!slugged) return null;
+  const bare = slugged.replace(SLUG_PARTY, "");
+  return choices.find(c=>slug(c)===slugged)
+      || choices.find(c=>bareSlug(c)===slugged)
+      || choices.find(c=>bareSlug(c)===bare)
+      || null;
+}
+function choiceValid(){ return state.choice && (cat().choices||[]).includes(state.choice); }
+function leadingChoice(){ const t=topChoices(); return t[0] || (cat().choices||[])[0] || null; }
+/* An election built from the county's live feeds rather than a certified Statement
+   of Vote. Only the contests the county chooses to map have precinct figures; the
+   rest are countywide totals, which is what the "Latest county totals" tab shows. */
+const isPrelim = () => !!(state.results && state.results.preliminary);
+const prelimStatus = () => (state.results && state.results.status) || {};
+const countyOnly = () => (state.results && state.results.county_only) || [];
+/* ---- lazy data ------------------------------------------------------------
+   The map draws one contest at a time, so results are split per contest on the
+   server and fetched as they are picked (ingest/split_results.py). Per-precinct
+   party registration is split off too: it is over half the summary's weight and
+   only the two registration modes read it. First paint for Nov 2026 goes from
+   110 KB to about 16 KB gzipped. Older single-file elections still load whole,
+   so nothing has to be rebuilt in lockstep. */
+async function ensureContest(name){
+  const r=state.results;
+  if(!r || !r.contest_files || !name) return;
+  r._loaded = r._loaded || new Set();
+  if(r._loaded.has(name)) return;
+  const rel=r.contest_files[name];
+  if(!rel) return;
+  try {
+    const d=await splitFile(r._base, rel);
+    for(const [pid,e] of Object.entries(d.precincts||{})){
+      const p=r.precincts[pid];
+      if(p) (p.contests || (p.contests={}))[name]=e;
+    }
+    r._loaded.add(name);
+  } catch(err){ console.error("contest fetch failed:", name, err && err.message); }
+}
+async function ensureRegistration(){
+  const r=state.results;
+  if(!r || !r.registration_file || r._regLoaded) return;
+  try {
+    const d=await splitFile(r._base, r.registration_file);
+    for(const [pid,reg] of Object.entries(d.precincts||{})){
+      if(r.precincts[pid]) r.precincts[pid].reg=reg;
+    }
+    r._regLoaded=true;
+    _fitKey=null;                       // the fit depends on registration
+  } catch(err){ console.error("registration fetch failed:", err && err.message); }
+}
+
+/* Changing contest may need a fetch, so every path that sets one goes through
+   here rather than assigning state.contest directly. */
+async function setContest(name, opts){
+  if(!name || !(name in (state.catalog||{}))) return;
+  state.contest=name; state.choice=null; state.focus=null;
+  await ensureContest(name);
+  const sel=document.getElementById("contestSel");
+  if(sel) sel.value=name;
+  render();
+  if(opts && opts.fit) fitToContest();
+}
+
+const regMeta = () => (state.results && state.results.registration) || null;
+const REG_KEYS = ["totreg","dem","rep","npp","aip","grn","lib","paf","oth"];
+function regSum(pids){
+  const out=Object.fromEntries(REG_KEYS.map(k=>[k,0]));
+  let any=false;
+  for(const pid of pids){
+    const r=(state.results.precincts[pid]||{}).reg;
+    if(!r) continue;
+    any=true;
+    for(const k of REG_KEYS) out[k]+=r[k]||0;
+  }
+  return any? out : null;
+}
+const cityReg = city => regSum(state.results.cities[city]||[]);
+const countyReg = () => regSum(Object.keys(state.results.precincts));
+function regBars(r, note){
+  if(!r || !r.totreg) return "";
+  const rows=PARTIES.map(([k,label])=>[label, r[k]||0]).filter(([,v])=>v>0)
+    .sort((a,b)=>b[1]-a[1]);
+  const COL={ "Democratic":"#2166ac","Republican":"#b2182b","No Party Preference":"#8a8a84" };
+  return `<table class="res">` + rows.map(([label,v])=>
+      `<tr><td>${esc(label)}<div class="bar"><span style="width:${(100*v/r.totreg).toFixed(1)}%;`
+      + `background:${COL[label]||"#9a9a94"}"></span></div></td>`
+      + `<td class="v">${fmt(v)}</td><td class="p">${fpct(100*v/r.totreg,1)}</td></tr>`).join("")
+    + `</table><div style="font-size:12.5px;color:#5a5547;margin-top:4px">${fmt(r.totreg)} registered`
+    + (note? ` · ${esc(note)}`:"") + `</div>`;
+}
+const hasReg = () => !!(state.results && (state.results.registration_file
+  || Object.values(state.results.precincts).some(p=>p.reg)));
+const regShare = (p,k) => (p.reg && p.reg.totreg) ? (p.reg[k]||0)/p.reg.totreg : null;
+/* The predictor: Democratic minus Republican registration share. One number, it is
+   what actually separates these precincts, and it keeps the fit explainable — a
+   multi-party model would fit better and mean less. */
+const regMargin = p => (p.reg && p.reg.totreg)
+  ? ((p.reg.dem||0)-(p.reg.rep||0))/p.reg.totreg : null;
+
+/* Least-squares fit of a choice's precinct share on registration margin, so the map
+   can show the RESIDUAL — where a choice ran ahead of or behind what the precinct's
+   registration predicts. That is the question registration makes answerable; a plain
+   share map is mostly a map of where the Democrats live. Cached per contest+choice. */
+let _fitKey=null, _fit=null;
+function regFit(){
+  const key=[state.election,state.contest,state.choice].join("|");
+  if(key===_fitKey) return _fit;
+  _fitKey=key; _fit=null;
+  if(!hasReg() || !state.choice) return null;
+  const xs=[], ys=[];
+  for(const p of Object.values(state.results.precincts)){
+    const e=p.contests[state.contest]; const x=regMargin(p);
+    if(!e || x==null) continue;
+    const n=sumv(e.choices); if(!n) continue;
+    xs.push(x); ys.push((e.choices[state.choice]||0)/n);
+  }
+  const n=xs.length;
+  if(n<20) return null;                       // too few precincts to fit anything
+  const mx=xs.reduce((a,b)=>a+b,0)/n, my=ys.reduce((a,b)=>a+b,0)/n;
+  let sxy=0, sxx=0, syy=0;
+  for(let i=0;i<n;i++){ const dx=xs[i]-mx, dy=ys[i]-my; sxy+=dx*dy; sxx+=dx*dx; syy+=dy*dy; }
+  if(!sxx || !syy) return null;
+  const b=sxy/sxx, a=my-b*mx;
+  _fit={a, b, n, r2:(sxy*sxy)/(sxx*syy)};
+  return _fit;
+}
+const predicted = p => { const f=regFit(), x=regMargin(p);
+  return (f && x!=null) ? f.a + f.b*x : null; };
+
+function hasTurnout(){ const P=state.results.precincts;
+  return Object.values(P).some(p=>p.registered>0); }
+const overReg = p => p.registered && p.ballots_cast > p.registered;
+const isParty = n => /^[A-Z]{2,4}\s*-\s*/.test(n);
+
+/* ---------- boot ---------- */
+async function boot(){
+  if(!webglOK()){ fatal("This map needs a WebGL-capable browser to display."); return; }
+  try {
+    state.manifest = await (await fetch(`${DATA}/elections.json`)).json();
+    elections = state.manifest.elections || [];
+  } catch(e){ fatal("Could not load county election data. Please refresh."); return; }
+  if(!elections.length){ fatal("No county elections have been built yet. Run ./build_county.sh"); return; }
+  try { citiesGeo = await (await fetch(`${DATA}/${state.manifest.cities_geo}`)).json(); }
+  catch(e){ citiesGeo = null; }
+
+  const esel = document.getElementById("electionSel");
+  elections.forEach(e=> esel.add(new Option(
+    e.name + (e.preliminary? "  — preliminary" : ""), e.id)));
+
+  map = new maplibregl.Map({
+    container:"map",
+    // Paper, not tiles: the streets, city lines and names are drawn from this folder's own files.
+    style:{ version:8, sources:{}, layers:[{ id:"paper", type:"background", paint:{ "background-color":"#E6D7AE" } }] },
+    attributionControl:false, minZoom:8, maxZoom:17,
+    center:[-121.95,37.66], zoom:9.2 });
+  window._map = map;
+  map.on("error", e=>console.error("MAP ERROR:", e && e.error && e.error.message));
+  map.addControl(new maplibregl.NavigationControl({showCompass:false}), "bottom-right");
+
+  let inited=false;
+  async function init(){
+    if(inited) return; inited=true;
+    try {
+      parseHash();
+      document.getElementById("electionSel").value = state.election;
+      await loadElection(state.election);
+      wireControls();
+      window._ready = true;
+      // Not on a phone: eight dense bullets full-screen before you have seen the
+      // map is not an introduction. The ⓘ in the top bar opens it on demand.
+    } catch(err){
+      console.error("LOAD FAILED:", err && err.stack || err);
+      fatal("Something went wrong loading the map. Please refresh.");
+    }
+  }
+  map.on("load", init);
+  // Start as soon as the style settles; if the basemap is slow, blocked or offline,
+  // start anyway after ~8s rather than leaving the visitor on a blank page.
+  let t=0; const poll=setInterval(()=>{
+    if(inited){ clearInterval(poll); return; }
+    if(map.isStyleLoaded() || t++ > 75){ clearInterval(poll); init(); }
+  }, 400);
+}
+
+/* Permalink: #<election>/<contest>/<mode>[/c-<choice>][/<city>]
+   The selected candidate MUST be in the link — the whole point of sharing a
+   "% for a choice" or "stands out" view is which candidate it is about. Trailing
+   tokens are tagged rather than positional so a link without a candidate (or
+   without a city) still parses. */
+function parseHash(){
+  const parts=(location.hash||"").replace(/^#/,"").split("/").filter(Boolean);
+  const eid = parts[0] && elections.find(e=>e.id===parts[0]) ? parts[0] : elections[0].id;
+  state.election=eid;
+  state._pendingContest = parts[1]||null;
+  state.mode = MODES.includes(parts[2]) ? parts[2] : "winner";
+  state._pendingChoice = null; state._pendingCity = null; state.tab = "map";
+  for(const t of parts.slice(3)){
+    if(t.startsWith("c-")) state._pendingChoice = t.slice(2);
+    else if(t.startsWith("p-")) state.party = PARTY_LABEL[t.slice(2)] ? t.slice(2) : "dem";
+    else if(t.startsWith("t-")) state.tab = TABS.includes(t.slice(2))? t.slice(2) : "map";
+    else state._pendingCity = t;
+  }
+}
+function updateHash(){
+  const p=[state.election, slug(state.contest||""), state.mode];
+  if((state.mode==="choice"||state.mode==="deviation"||state.mode==="residual") && state.choice)
+    p.push("c-"+bareSlug(state.choice));   // party-free: durable across cycles
+  if(state.mode==="partyreg") p.push("p-"+state.party);
+  if(state.tab!=="map" && isPrelim()) p.push("t-"+state.tab);
+  if(state.city) p.push(slug(state.city));
+  const h="#"+p.join("/");
+  if(location.hash!==h) history.replaceState(null,"",h);
+  notifyParent();
+}
+
+/* Back/forward, an edited address bar, or — when embedded — the parent page
+   pointing the iframe at a different view, all arrive as a hashchange. Without
+   this the app only ever read the hash once at boot, so a pasted link did
+   nothing until a manual reload. updateHash() uses replaceState, which does not
+   fire hashchange, so there is no feedback loop. */
+window.addEventListener("hashchange", async ()=>{
+  if(!window._ready) return;
+  const prev = state.election;
+  parseHash();
+  const esel=document.getElementById("electionSel");
+  if(esel) esel.value = state.election;
+  syncModes();
+  if(state.election !== prev){ state.focus=null; await loadElection(state.election); return; }
+  if(state._pendingContest){
+    const m=Object.keys(state.catalog).find(n=>slug(n)===state._pendingContest);
+    if(m) state.contest=m;
+    state._pendingContest=null;
+  }
+  await ensureContest(state.contest);
+  if(state.mode==="partyreg"||state.mode==="residual") await ensureRegistration();
+  if(state._pendingChoice){
+    const m=resolveChoice(state._pendingChoice, (state.catalog[state.contest]||{}).choices||[]);
+    if(m) state.choice=m;
+    state._pendingChoice=null;
+  }
+  if(!isPrelim()) state.tab="map";
+  state.city = state._pendingCity
+    ? (Object.keys(state.results.cities).find(c=>slug(c)===state._pendingCity) || null)
+    : null;
+  state._pendingCity=null; state.focus=null;
+  document.getElementById("contestSel").value = state.contest;
+  render();
+  fitToContest();
+});
+
+function eachCoord(geom,fn){ const walk=a=>{ if(typeof a[0]==="number") fn(a); else a.forEach(walk); }; walk(geom.coordinates); }
+function fitTo(features, duration){
+  if(!features || !features.length) return;
+  const b=new maplibregl.LngLatBounds();
+  features.forEach(f=>eachCoord(f.geometry,c=>b.extend(c)));
+  if(b.isEmpty()) return;
+  const narrow=window.innerWidth<=760;
+  // on a phone the visible band is between the top bar and the sheet's peek edge
+  const want = narrow? {top:70,left:18,right:18,bottom:130}
+                     : {top:64,left:328,right:36,bottom:200};
+  const doFit=()=>{
+    // Clamp padding to the canvas: the county fills a far wider bbox than one city,
+    // and on a narrow desktop window the 372px control-panel inset can exceed the
+    // map pane, which makes fitBounds give up ("cannot fit within canvas") and leave
+    // the view parked on the whole Bay Area.
+    const c=map.getCanvas();
+    const W=c.clientWidth||c.width, H=c.clientHeight||c.height;
+    const fit=(a,b2,limit)=>{
+      a=Math.min(a, limit*0.46); b2=Math.min(b2, limit*0.46);   // no side eats the pane
+      const t=a+b2, max=limit*0.7;
+      return t<=max? [a,b2] : [a*max/t, b2*max/t]; };
+    const [l,r]=fit(want.left,want.right,W), [t,bm]=fit(want.top,want.bottom,H);
+    const pad={top:Math.round(t),bottom:Math.round(bm),left:Math.round(l),right:Math.round(r)};
+    try{ map.fitBounds(b,{padding:pad,duration:duration==null?400:duration}); }
+    catch(e){ try{ map.fitBounds(b,{duration:0}); }catch(_){} }
+  };
+  const c=map.getCanvas(); if(c && c.width>0 && c.height>0) doFit(); else map.once("idle",doFit);
+}
+
+/* ---------- load one election ---------- */
+async function loadElection(id){
+  state.election = id;
+  state.tab = "map";
+  const meta = elections.find(e=>e.id===id);
+  document.getElementById("panel").innerHTML = `<div style="color:#5a5547;font-size:13px">Loading ${esc(meta.name)}…</div>`;
+
+  const [results, geo] = await Promise.all([
+    (await fetch(`${DATA}/${meta.results}`)).json(),
+    (await fetch(`${DATA}/${meta.geo}`)).json()
+  ]);
+  state.results = results;
+  // split elections resolve their contest files relative to the summary
+  results._base = meta.results.replace(/\/[^/]*$/, "");
+  results._loaded = new Set();
+  // A split summary carries no per-precinct tallies, and a precinct absent from a
+  // contest's file never gets an entry — so guarantee the object exists. Without
+  // this every `p.contests[name]` lookup throws on the first precinct that is not
+  // on that ballot.
+  if(results.split) for(const pr of Object.values(results.precincts)) pr.contests = pr.contests || {};
+  state.catalog = results.contests;
+  state._geo = geo;
+
+  // One fault-tolerant block: if the style is not ready yet (slow or blocked
+  // basemap) addSource throws, and we retry once it settles rather than failing
+  // the whole load — the results panel still renders either way.
+  const setupLayers = () => {
+  ["precincts-fill","precincts-line","precincts-sel","cities-line","cities-focus"]
+    .forEach(l=>{ if(map.getLayer(l)) map.removeLayer(l); });
+  ["precincts","cities"].forEach(s=>{ if(map.getSource(s)) map.removeSource(s); });
+
+  map.addSource("precincts", { type:"geojson", data:geo, promoteId:"precinct" });
+  map.addLayer({ id:"precincts-fill", type:"fill", source:"precincts",
+    paint:{ "fill-color":["coalesce",["feature-state","color"],"#dfd3b0"], "fill-opacity":0.88 } });
+  map.addLayer({ id:"precincts-line", type:"line", source:"precincts",
+    paint:{ "line-color":"#F1E8CF", "line-width":0.35, "line-opacity":0.8 } });
+  map.addLayer({ id:"precincts-sel", type:"line", source:"precincts", paint:{
+    "line-color":["case",["==",["feature-state","sel"],2],"#26312a",["==",["feature-state","sel"],1],"#F2B417","rgba(0,0,0,0)"],
+    "line-width":["case",["==",["feature-state","sel"],2],2.6,["==",["feature-state","sel"],1],1.2,0] } });
+  if(citiesGeo){
+    map.addSource("cities", { type:"geojson", data:citiesGeo });
+    map.addLayer({ id:"cities-line", type:"line", source:"cities",
+      paint:{ "line-color":"#555", "line-width":0.9, "line-opacity":0.55 } });
+    map.addLayer({ id:"cities-focus", type:"line", source:"cities",
+      filter:["==",["get","city"], state.city||"__none__"],
+      paint:{ "line-color":"#26312a", "line-width":2.4 } });
+  }
+  // place labels above the fills, so city names stay readable over the choropleth
+  drawPaper();
+  };
+  try { setupLayers(); }
+  catch(e){ console.warn("style not ready, retrying layer setup:", e && e.message);
+            map.once("styledata", ()=>{ try{ setupLayers(); render(); fitToContest(0); }catch(_){} }); }
+
+  // initial fit happens after the contest is resolved, in loadElection's tail
+
+  if(!map.__wired){
+    map.__wired = true;
+    map.on("click","precincts-fill", e=>{
+      const pid=e.features[0].properties.precinct;
+      const p=state.results.precincts[pid];
+      if(!p) return;
+      state.city = p.city; state.focus = pid; render();
+      const el=document.getElementById("prec-"+pid);
+      if(el) el.scrollIntoView({block:"center", behavior:"smooth"});
+    });
+    map.on("mouseenter","precincts-fill",()=>map.getCanvas().style.cursor="pointer");
+    map.on("mouseleave","precincts-fill",()=>map.getCanvas().style.cursor="");
+  }
+
+  buildContestPicker();
+  if(state._pendingContest){
+    const m=Object.keys(state.catalog).find(n=>slug(n)===state._pendingContest);
+    if(m) state.contest=m;
+    state._pendingContest=null;
+  }
+  if(!state.contest || !(state.contest in state.catalog)) state.contest = defaultContest();
+  if(state._pendingChoice){
+    const m=resolveChoice(state._pendingChoice, state.catalog[state.contest]?.choices||[]);
+    if(m) state.choice=m;
+    state._pendingChoice=null;
+  }
+  if(state._pendingCity){
+    const m=Object.keys(state.results.cities).find(c=>slug(c)===state._pendingCity);
+    if(m) state.city=m;
+    state._pendingCity=null;
+  }
+  document.getElementById("contestSel").value = state.contest;
+  await ensureContest(state.contest);
+  if(state.mode==="partyreg"||state.mode==="residual") await ensureRegistration();
+  render();
+  // fit once the contest is known: a shared link to a congressional race should open
+  // on that district, not on the whole county with a small painted patch. If the link
+  // names a city, that city wins.
+  if(state.city){
+    const pids=new Set(state.results.cities[state.city]||[]);
+    fitTo(state._geo.features.filter(f=>pids.has(f.properties.precinct)), 0);
+  } else fitToContest(0);
+}
+
+/** Features for precincts that actually have the selected contest. A congressional
+    or legislative race covers only part of the county, so fitting the whole county
+    leaves the painted area a small blob — a shared link should open on the district
+    the contest is about. */
+function contestFeatures(){
+  if(!state._geo) return [];
+  const P=state.results.precincts;
+  const f=state._geo.features.filter(x=>{
+    const p=P[x.properties.precinct];
+    return p && p.contests && (state.contest in p.contests);
+  });
+  return f.length? f : state._geo.features;
+}
+function fitToContest(duration){ fitTo(contestFeatures(), duration); }
+
+function defaultContest(){
+  const names=Object.keys(state.catalog);
+  const pref=[/^president/i,/^governor$/i,/senator/i,/^proposition|^state proposition/i,/representative/i];
+  for(const rx of pref){ const hit=names.find(n=>rx.test(n)); if(hit) return hit; }
+  return names[0];
+}
+
+const CATLABEL = { federal:"Federal", statewide:"Statewide offices",
+                   proposition:"State propositions", recall:"Statewide recall",
+                   regional:"Region-wide district measures",
+                   legislative:"State legislature", judicial:"Judicial retention", county:"County" };
+function buildContestPicker(){
+  const sel=document.getElementById("contestSel");
+  sel.innerHTML="";
+  const groups={};
+  for(const [n,c] of Object.entries(state.catalog)) (groups[c.category||"other"] ||= []).push(n);
+  for(const key of ["federal","statewide","recall","proposition","regional","legislative","judicial","county","other"]){
+    if(!groups[key]) continue;
+    const og=document.createElement("optgroup");
+    og.label = CATLABEL[key] || "Other";
+    groups[key].forEach(n=> og.appendChild(new Option(n,n)));
+    sel.appendChild(og);
+  }
+}
+
+/* ---------- render ---------- */
+function render(){
+  const c=cat();
+  const usesChoice = state.mode==="choice" || state.mode==="deviation" || state.mode==="residual";
+
+  // Both registration modes need registration; without it they are disabled rather
+  // than silently painting an empty map.
+  const noReg=!hasReg();
+  for(const id of ["partyregBtn","residualBtn"]){
+    const b=document.getElementById(id);
+    if(!b) continue;
+    b.disabled=noReg;
+    b.title=noReg? "No party registration joined for this election" : b.title;
+  }
+  if(noReg && (state.mode==="partyreg"||state.mode==="residual")){ state.mode="winner"; syncModes(); }
+  const pw=document.getElementById("partyWrap");
+  if(pw){
+    pw.style.display = state.mode==="partyreg" ? "block" : "none";
+    if(state.mode==="partyreg") buildPartyPicker();
+  }
+
+  document.getElementById("choiceWrap").style.display = usesChoice? "block":"none";
+  if(!choiceValid()) state.choice = leadingChoice();
+  if(usesChoice) buildChoicePicker();
+
+  const tb=document.getElementById("turnoutBtn");
+  const noTurnout=!hasTurnout();
+  tb.disabled = noTurnout;
+  tb.title = noTurnout? "This election's canvass has no registration column" : "";
+  if(noTurnout && state.mode==="turnout"){ state.mode="winner"; syncModes(); }
+
+  const pc=document.getElementById("prelimChip");
+  if(isPrelim()){
+    const st=prelimStatus(), other=countyOnly().length;
+    pc.style.display="block";
+    const nMapped = Object.keys(state.catalog).length;
+    pc.innerHTML = `⏳ <b>${esc(st.status||"Preliminary")}</b>`
+      + (st.last_updated? ` · ${esc(st.last_updated)}`:"")
+      + (other
+          ? `<br>Only ${nMapped} race${nMapped===1?"":"s"} ${nMapped===1?"has":"have"} `
+            + `precinct figures yet — the other ${other} are in the `
+            + `<b>Latest county totals</b> tab.`
+          : `<br>All ${nMapped} races mapped from the county's cast vote record. `
+            + `Counting continues; figures are not final.`);
+  } else pc.style.display="none";
+
+  const pn=document.getElementById("partyNote");
+  if(isParty(state.contest)){
+    pn.style.display="block";
+    pn.innerHTML = "⚑ Party primary ballot — only this party's voters received it, so shares are <b>within-party</b>.";
+  } else pn.style.display="none";
+
+  const paint=()=>{ try{ paintChoropleth(); setHighlights(); }
+    catch(e){ console.error("paint skipped:", e && e.message); } };
+  if(map.isStyleLoaded() && map.getSource("precincts")) paint();
+  else map.once("idle", paint);
+
+  if(map.getLayer("cities-focus"))
+    map.setFilter("cities-focus", ["==",["get","city"], state.city||"__none__"]);
+
+  buildLegend();
+  buildPanel();
+  if(isPhone()){ syncTopBar(); syncSheetLabel(); }
+  updateHash();
+}
+
+function buildPartyPicker(){
+  const sel=document.getElementById("partySel");
+  const r=countyReg()||{};
+  const avail=PARTIES.filter(([k])=>(r[k]||0)>0);
+  const list=avail.length? avail : PARTIES;
+  if(!list.some(([k])=>k===state.party)) state.party=list[0][0];
+  sel.innerHTML="";
+  for(const [k,label] of list){
+    const pctTxt=(r.totreg? ` — ${fpct(100*(r[k]||0)/r.totreg,1)} countywide` : "");
+    sel.add(new Option(label+pctTxt, k));
+  }
+  sel.value=state.party;
+}
+
+function buildChoicePicker(){
+  const sel=document.getElementById("choiceSel");
+  sel.innerHTML="";
+  const tot=countyTotal(state.contest).choices||{};
+  const ordered=(cat().choices||[]).slice().sort((a,b)=>(tot[b]||0)-(tot[a]||0));
+  ordered.forEach(ch=>{
+    const d=sumv(tot);
+    sel.add(new Option(`${ch} — ${fpct(pct(tot[ch]||0,d))} countywide`, ch));
+  });
+  sel.value=state.choice;
+}
+
+// Democrats reach 90% of a precinct and Libertarians 3%, so a shared 0-100% ramp
+// would paint every minor party the same colour. Each party gets a scale that fits
+// what it actually reaches countywide.
+function PARTY_SCALE(k){
+  const P=state.results.precincts;
+  let mx=0;
+  for(const p of Object.values(P)){ const v=regShare(p,k); if(v!=null && v>mx) mx=v; }
+  return Math.max(0.05, Math.ceil(mx*20)/20);   // round up to the next 5 points
+}
+
+function paintChoropleth(){
+  const P=state.results.precincts, c=cat();
+  const setC=(pid,color)=>map.setFeatureState({source:"precincts", id:pid},{color});
+  const cmap=colorMap();
+  const lump=new Set(topChoices(7));
+
+  if(state.mode==="partyreg"){
+    for(const [pid,p] of Object.entries(P)){
+      const v=regShare(p,state.party);
+      setC(pid, v==null? NODATA : rampColor(v/PARTY_SCALE(state.party)));
+    }
+    return;
+  }
+  if(state.mode==="residual"){
+    const f=regFit();
+    for(const [pid,p] of Object.entries(P)){
+      const e=p.contests[state.contest], yhat=predicted(p);
+      if(!e || yhat==null){ setC(pid,NODATA); continue; }
+      const n=sumv(e.choices);
+      if(!n || !f){ setC(pid,NEUTRAL); continue; }
+      const y=(e.choices[state.choice]||0)/n, r=y-yhat;
+      // same two gates the "stands out" mode uses: a material gap, and one bigger
+      // than this precinct's own sampling noise
+      const se=Math.sqrt(Math.max(y*(1-y),1e-6)/n);
+      setC(pid, (Math.abs(r)>=MATERIAL && Math.abs(r)>1.96*se)
+                  ? divColor(r/RESID_MAX) : NEUTRAL);
+    }
+    return;
+  }
+  if(state.mode==="deviation"){
+    const ct=countyTotal(state.contest);
+    const base={ p: pct(ct.choices[state.choice]||0, sumv(ct.choices))/100, n: sumv(ct.choices) };
+    for(const [pid,p] of Object.entries(P)){
+      const e=p.contests[state.contest];
+      if(!e){ setC(pid,NODATA); continue; }
+      const n=sumv(e.choices);
+      if(!n || !base.n){ setC(pid,NEUTRAL); continue; }
+      const pr=(e.choices[state.choice]||0)/n, diff=pr-base.p;
+      const se=Math.sqrt(pr*(1-pr)/n + base.p*(1-base.p)/base.n);
+      const ok = Math.abs(diff)>1.96*se && Math.abs(diff)>=MATERIAL;
+      setC(pid, ok? divColor(diff/DEV_MAX) : NEUTRAL);
+    }
+    return;
+  }
+  for(const [pid,p] of Object.entries(P)){
+    if(state.mode==="turnout"){
+      setC(pid, p.registered? rampColor(p.ballots_cast/p.registered) : NODATA);
+      continue;
+    }
+    const e=p.contests[state.contest];
+    if(!e){ setC(pid,NODATA); continue; }
+    if(state.mode==="winner"){
+      const [w]=winnerOf(e.choices, c.kind==="measure"? null : lump);
+      setC(pid, !sumv(e.choices)? NODATA : cmap[w] || "#b3a57c");
+    } else if(state.mode==="margin"){
+      const m=marginOf(e.choices);
+      setC(pid, m==null? NEUTRAL : rampColor(m));
+    } else { // choice
+      const n=sumv(e.choices);
+      setC(pid, n? rampColor((e.choices[state.choice]||0)/n) : NEUTRAL);
+    }
+  }
+}
+
+function setHighlights(){
+  const group=new Set(state.city? (state.results.cities[state.city]||[]) : []);
+  for(const pid of Object.keys(state.results.precincts))
+    map.setFeatureState({source:"precincts", id:pid},
+      {sel: pid===state.focus?2:(group.has(pid)?1:0)});
+}
+
+/* ---------- legend ---------- */
+const gradBar = labels =>
+  `<div style="height:12px;border-radius:3px;background:linear-gradient(90deg,${RAMP.join(",")})"></div>`+
+  `<div style="display:flex;justify-content:space-between;font-size:12.5px;color:#5a5547;margin-top:2px">`+
+  labels.map(l=>`<span>${l}</span>`).join("")+`</div>`;
+const divBar = labels =>
+  `<div style="height:12px;border-radius:3px;background:linear-gradient(90deg,${divColor(-1)},${NEUTRAL} 50%,${divColor(1)})"></div>`+
+  `<div style="display:flex;justify-content:space-between;font-size:12.5px;color:#5a5547;margin-top:2px">`+
+  labels.map(l=>`<span>${l}</span>`).join("")+`</div>`;
+const noDataRow = `<div class="row" style="margin-top:4px"><span class="sw" style="background:${NODATA}"></span>no votes reported here</div>`;
+
+function buildLegend(){
+  const el=document.getElementById("legend"), c=cat();
+  if(state.mode==="partyreg"){
+    const top=PARTY_SCALE(state.party), m=regMeta()||{};
+    el.innerHTML = `<div style="font-weight:600;margin-bottom:4px">Registered ${esc(PARTY_LABEL[state.party]||state.party)}</div>`
+      + gradBar(["0%","",fpct(top*50),"",fpct(top*100)])
+      + `<div style="font-size:12.5px;color:#5a5547;margin-top:3px">Share of each precinct's registered voters.`
+      + (m.as_of? ` Registration as of <b>${esc(m.as_of)}</b>.`:"") + `</div>`
+      + noDataRow;
+    return;
+  }
+  if(state.mode==="residual"){
+    const f=regFit();
+    el.innerHTML = `<div style="font-weight:600;margin-bottom:4px">vs registration · ${esc(state.choice||"")}</div>`
+      + divBar(["−10","behind","as predicted","ahead","+10"])
+      + `<div style="font-size:12.5px;color:#5a5547;margin-top:3px"><b>Blue</b> = ran ahead of what the precinct's party registration predicts · <b>brown</b> = behind. Pale = close to predicted, or within normal variation.</div>`
+      + (f? `<div style="font-size:12.5px;color:#5a5547;margin-top:3px">Fit over ${f.n} precincts, R²&nbsp;=&nbsp;${f.r2.toFixed(2)}.</div>`
+          : `<div style="font-size:12.5px;color:#744800;margin-top:3px">Not enough precincts with registration to fit this contest.</div>`)
+      + noDataRow;
+    return;
+  }
+  if(state.mode==="deviation"){
+    el.innerHTML = `<div style="font-weight:600;margin-bottom:4px">vs countywide · ${esc(state.choice)}</div>`
+      + divBar(["−15","below","same","above","+15"])
+      + `<div style="font-size:12.5px;color:#5a5547;margin-top:3px"><b>Blue</b> = clearly above the county average · <b>brown</b> = clearly below. Pale = small gap, or within normal variation.</div>`
+      + noDataRow;
+  } else if(state.mode==="turnout"){
+    const anyOver=Object.values(state.results.precincts).some(overReg);
+    el.innerHTML = `<div style="font-weight:600;margin-bottom:4px">Turnout (ballots / registered)</div>`
+      + gradBar(["0%","25%","50%","75%","100%+"])
+      + (anyOver? `<div style="font-size:12.5px;color:#744800;margin-top:3px">Some precincts exceed 100% — California allows same-day registration.</div>`:"");
+  } else if(state.mode==="margin"){
+    el.innerHTML = `<div style="font-weight:600;margin-bottom:4px">Winner's margin over runner-up</div>`
+      + gradBar(["0","25","50","75","100 pts"]) + noDataRow;
+  } else if(state.mode==="choice"){
+    el.innerHTML = `<div style="font-weight:600;margin-bottom:4px">% for ${esc(state.choice)}</div>`
+      + gradBar(["0%","","50%","","100%"]) + noDataRow;
+  } else {
+    const cmap=colorMap();
+    // "Other candidates" is a real swatch only when some choice is actually lumped
+    // into it — a two-way race should not advertise an empty overflow bucket.
+    const lead = topChoices(7);
+    const shown = c.kind==="measure" ? (c.choices||[])
+      : lead.concat((c.choices||[]).length > lead.length ? [OTHER] : []);
+    el.innerHTML = `<div style="font-weight:600;margin-bottom:4px">Leading choice</div>`
+      + shown.map(ch=>`<div class="row"><span class="sw" style="background:${cmap[ch]||"#b3a57c"}"></span>${esc(ch)}</div>`).join("")
+      + noDataRow;
+  }
+}
+
+/* ---------- panel ---------- */
+function resultsTable(choices, cmap, limit){
+  const d=sumv(choices);
+  let rows=Object.entries(choices||{}).sort((a,b)=>b[1]-a[1]);
+  const total=rows.length;
+  if(limit && rows.length>limit){
+    const head=rows.slice(0,limit);
+    const rest=rows.slice(limit).reduce((a,[,v])=>a+v,0);
+    rows=head.concat(rest? [[`${total-limit} others`,rest]] : []);
+  }
+  const top=rows.length? rows[0][1] : 0;
+  return `<table class="res">` + rows.map(([ch,v],i)=>
+    `<tr class="${i===0&&v===top?"win":""}"><td>${esc(ch)}`
+    + `<div class="bar"><span style="width:${pct(v,d).toFixed(1)}%;background:${(cmap&&cmap[ch])||"#9a9a94"}"></span></div></td>`
+    + `<td class="v">${fmt(v)}</td><td class="p">${fpct(pct(v,d),1)}</td></tr>`).join("")
+    + `</table>`;
+}
+
+function metricFor(choices, reg, cast, regblock){
+  // the number shown next to a city / precinct, matching the active map mode
+  if(state.mode==="partyreg"){
+    const t=regblock && regblock.totreg;
+    return t? {txt:fpct(100*(regblock[state.party]||0)/t), v:(regblock[state.party]||0)/t}
+            : {txt:"—", v:-1};
+  }
+  if(state.mode==="turnout") return reg? {txt:fpct(pct(cast,reg)), v:cast/reg} : {txt:"—", v:-1};
+  if(!choices || !sumv(choices)) return {txt:"—", v:-1};
+  const d=sumv(choices);
+  if(state.mode==="margin"){ const m=marginOf(choices); return {txt:(m*100).toFixed(1)+" pts", v:m}; }
+  if(state.mode==="residual"){
+    const f=regFit(), t=regblock && regblock.totreg;
+    if(!f || !t) return {txt:"—", v:-1};
+    const x=((regblock.dem||0)-(regblock.rep||0))/t;
+    const r=(choices[state.choice]||0)/d - (f.a+f.b*x);
+    return {txt:(r>=0?"+":"")+(r*100).toFixed(1)+" pts", v:r};
+  }
+  if(state.mode==="choice"||state.mode==="deviation"){
+    const p=pct(choices[state.choice]||0,d); return {txt:fpct(p), v:p/100};
+  }
+  const [w,v]=winnerOf(choices);
+  return {txt:`${w} ${fpct(pct(v,d))}`, v:v/d};
+}
+
+
+/* ---------- preliminary (live-feed) election: status + "latest totals" tab -----
+   Between election night and certification the county publishes two feeds: a
+   results map carrying PER-PRECINCT votes for the one or two contests it chooses
+   to map, and a results portal carrying COUNTYWIDE totals for every race. The map
+   tab shows the first; this tab shows both together, so the latest numbers for
+   every big race are readable while most of them still have no geography. ------*/
+function prelimBanner(){
+  const st=prelimStatus(), T=(state.results.turnout||{}).county||{};
+  const mapped=(st.precinct_level_contests||Object.keys(state.catalog)).length;
+  const other=countyOnly().length;
+  const next=(st.next_updates||[])[0];
+  const fromCVR = st.precinct_source === "cast_vote_record";
+  const redacted = ((state.results.cvr||{}).redacted_precincts)||[];
+  // the largest gap between any contest's precinct sum and the portal's countywide
+  // figure — stated as the bound, so the claim is the weakest one that is true
+  const deltas = Object.values(st.reconciliation||{})
+    .map(r=>Math.abs(r&&r.delta_pct||0)).filter(v=>v>0);
+  const worst = deltas.length? Math.max(...deltas).toFixed(2)+"%" : "a fraction of a percent";
+  const srcs=[];
+  if(st.map_feed_url) srcs.push(`<a class="src" href="${esc(st.map_feed_url)}" target="_blank" rel="noopener">results-map feed</a>`);
+  if(st.portal_url) srcs.push(`<a class="src" href="${esc(st.portal_url)}" target="_blank" rel="noopener">results portal</a>`);
+  if(fromCVR) srcs.push(`cast vote record obtained from the Registrar`);
+  return `<div class="card prelim">`
+    + `<div class="lbl">Count still running</div>`
+    + `<b class="hdr">${esc(st.status||"Preliminary / unofficial")}</b>`
+    + (st.last_updated? `<div class="meta">County last updated <b>${esc(st.last_updated)}</b>.</div>`:"")
+    + `<div class="meta">`
+      + (st.precincts_total? `${fmt(st.precincts_reported)} of ${fmt(st.precincts_total)} precincts reporting (${st.precincts_reported_pct}%). ` : "")
+      + (T.registered? `Turnout so far <b>${fpct(pct(T.ballots_cast,T.registered))}</b> — ${fmt(T.ballots_cast)} of ${fmt(T.registered)} registered.` : "")
+    + `</div>`
+    + `<div class="meta"><b>${mapped}</b> race${mapped===1?"":"s"} ${mapped===1?"has":"have"} precinct-level figures`
+      + (other? `; <b>${other}</b> more ${other===1?"is":"are"} countywide-only until the certified Statement of Vote is published.`:".")
+      + `</div>`
+    + (next? `<div class="meta">Next county update: <b>${esc(next)}</b>.</div>`:"")
+    + (fromCVR
+        ? `<div class="meta">Precinct figures come from the county's <b>cast vote record</b> —
+             one anonymised record per ballot — so every big race is mapped, not just the
+             one or two the county's own results map covers. Summed by precinct they land
+             within ${worst} of the county's published countywide totals, the two being
+             snapshots taken minutes apart.</div>`
+          + (redacted.length
+              ? `<div class="meta"><b>${redacted.length} precincts show no result.</b>
+                   State law (2 CCR 20126) requires a published cast vote record to have the
+                   choices removed from any ballot that could be traced to an individual
+                   voter, and in these precincts — all of them small — that applied to every
+                   ballot. They are blank here rather than zero.</div>`
+              : "")
+          + `<div class="meta">A cast vote record carries no registration, so the turnout map
+               is off and the turnout above is the county's own figure, not one derived
+               here.</div>`
+        : `<div class="meta">Per-precinct registration and turnout are not in either live feed, so
+             the turnout map is off for this election.</div>`)
+    + (st.reconciled===false? `<div class="meta"><b>⚠ Precinct sums do not match the county's own totals</b> — treat with care.</div>`:"")
+    + (srcs.length? `<div class="meta">Source: ${srcs.join(" · ")}</div>`:"")
+    + `</div>`;
+}
+
+function tabStrip(){
+  const other=countyOnly().length;
+  const t=(id,label)=>`<button data-tab="${id}" class="${state.tab===id?"active":""}">${label}</button>`;
+  return `<div class="tabs">`
+    + t("map","Precinct detail")
+    + t("latest",`Latest county totals (${other+Object.keys(state.catalog).length})`)
+    + `</div>`;
+}
+
+function latestRow(name, choices, extra, mapped){
+  // choices: [{choice, votes, pct}] already ordered by the source; sort by votes
+  const rows=[...choices].sort((a,b)=>b.votes-a.votes);
+  const total=rows.reduce((a,r)=>a+r.votes,0);
+  const lead=rows[0]||{choice:"—",votes:0,pct:0};
+  const second=rows[1];
+  const isYN=rows.length===2 && rows.some(r=>/^(bonds\s+)?yes$/i.test(r.choice));
+  const col=isYN? (/^(bonds\s+)?yes$/i.test(lead.choice)? YESNO.YES : YESNO.NO) : CAT[0];
+  const share=total? 100*lead.votes/total : 0;
+  return `<div class="lrow">`
+    + `<div class="top"><span class="rn">${esc(name)}`
+      + (mapped? ` <span class="mapped">mapped</span>`:"")
+      + `</span>`
+      + `<span class="rv"><b>${esc(lead.choice)}</b> ${share.toFixed(1)}%</span></div>`
+    + `<div class="bar"><span style="width:${share.toFixed(1)}%;background:${col}"></span></div>`
+    + `<div class="sub2">${fmt(total)} votes`
+      + (second? ` · ${esc(second.choice)} ${(total?100*second.votes/total:0).toFixed(1)}%`:"")
+      + (rows.length>2? ` · ${rows.length} choices`:"")
+      + (extra? ` · ${esc(extra)}`:"")
+      + (mapped? ` · <button class="golink" data-contest="${esc(name)}">show on map →</button>`:"")
+      + `</div></div>`;
+}
+
+function latestView(meta){
+  const groups={};
+  // the precinct-mapped contests first, flagged, then everything countywide-only
+  for(const n of Object.keys(state.catalog)){
+    const ct=countyTotal(n);
+    const choices=Object.entries(ct.choices||{}).map(([c,v])=>({choice:c,votes:v}));
+    if(!choices.length) continue;
+    (groups[state.catalog[n].category||"other"] ||= []).push({name:n, choices, mapped:true});
+  }
+  for(const c of countyOnly())
+    (groups[c.category||"other"] ||= []).push({name:c.name, choices:c.choices,
+      extra:c.threshold||"", mapped:false});
+
+  const order=["federal","statewide","recall","proposition","regional","legislative","judicial","county","other"];
+  const body=order.filter(k=>groups[k]).map(k=>
+      `<div class="lbl" style="margin-top:16px">${esc(CATLABEL[k]||"Other")}</div>`
+      + groups[k].map(r=>latestRow(r.name,r.choices,r.extra,r.mapped)).join("")).join("");
+
+  return `<div class="dhead"><h2>Latest county totals</h2>`
+    + `<span class="mem">${fmt(Object.values(groups).reduce((a,g)=>a+g.length,0))} races</span></div>`
+    + `<div class="vintage">${esc(meta.name)} · countywide, as last published by the Registrar</div>`
+    + prelimBanner()
+    + body
+    + `<div style="font-size:12.5px;color:#5a5547;margin-top:14px">Every figure here is a
+        <b>countywide</b> total. Races marked “mapped” have precinct figures too, so they
+        also work in the map tab with the full set of modes.`
+      + (countyOnly().length
+          ? ` The rest get precinct figures when the Statement of Vote is certified,
+              which is also when these numbers become final.`
+          : ` Counting is still running, so none of these are final — the certified
+              Statement of Vote supersedes them.`)
+      + `</div>`;
+}
+
+function buildPanel(){
+  const el=document.getElementById("panel");
+  const c=cat(), meta=elections.find(e=>e.id===state.election);
+  const prelim=isPrelim();
+  const body = (prelim && state.tab==="latest")
+    ? latestView(meta)
+    : (prelim? prelimBanner() : "") + (state.city ? cityView(c,meta) : countyView(c,meta));
+  el.innerHTML = (prelim? tabStrip() : "") + body + creditBlock(meta);
+  wirePanel();
+}
+
+function contestHeader(c){
+  const ct=countyTotal(state.contest);
+  const cmap=colorMap();
+  const limit = c.kind==="measure"? null : 8;
+  return `<div class="contestTitle"><b>${esc(state.contest)}</b>`
+    + (c.rcv? ` <span style="font-size:12.5px;color:#744800">(1st choice)</span>`:"")
+    + `</div>`
+    + `<div class="subtotal"><div class="lbl">Countywide</div>`
+    + resultsTable(ct.choices, cmap, limit)
+    + `<div style="font-size:12.5px;color:#5a5547;margin-top:4px">${fmt(sumv(ct.choices))} votes cast in this contest</div>`
+    + `</div>`;
+}
+
+/* Registration is a different publisher on a different schedule, so where it came
+   from and how much of the electorate it covers belong on screen, not in a README. */
+function registrationCard(){
+  const m=regMeta(); if(!m) return "";
+  const cov=m.coverage||{}, r=countyReg();
+  const stale = m.is_fallback;
+  return `<div class="card${stale?" note":""}" style="${stale?"":""}">`
+    + `<div class="lbl">Registered voters by party</div>`
+    + regBars(r, cov.registered_pct? `${cov.registered_pct}% of this election's registered voters joined` : "")
+    + `<div style="font-size:12.5px;${stale?"":"color:#5a5547;"}margin-top:6px">`
+    + (stale
+        ? `⚠ No registration snapshot published for this election yet — showing the
+           <b>${esc(m.as_of||"")}</b> one. Registration drifts between elections.`
+        : `Snapshot as of <b>${esc(m.as_of||"")}</b>.`)
+    + ` Source: <a class="src" href="${esc(m.source_url||"https://statewidedatabase.org/")}" target="_blank" rel="noopener">California Statewide Database</a>`
+    + ` · joined by precinct id, ${fmt(cov.precincts_with_registration||0)} of ${fmt(cov.precincts_total||0)} precincts.`
+    + `</div></div>`;
+}
+
+function countyView(c,meta){
+  const T=state.results.turnout||{county:{},cities:{}};
+  const cities=Object.keys(state.results.cities).sort();
+  const rows=cities.map(city=>{
+    const ct=cityTotal(state.contest,city);
+    const t=(T.cities||{})[city]||{};
+    const cr=cityReg(city);
+    const m=metricFor(ct&&ct.choices, t.registered, t.ballots_cast, cr);
+    return {city, m, n:(state.results.cities[city]||[]).length,
+            votes: ct? sumv(ct.choices):0, t, cr};
+  }).sort((a,b)=> b.m.v-a.m.v);
+
+  const label = state.mode==="turnout"? "Turnout"
+    : state.mode==="margin"? "Margin"
+    : state.mode==="partyreg"? `% ${PARTY_LABEL[state.party]||state.party}`
+    : state.mode==="residual"? `vs registration · ${state.choice}`
+    : (state.mode==="choice"||state.mode==="deviation")? `% ${state.choice}`
+    : "Leader";
+
+  return `<div class="dhead"><h2>Alameda County</h2>`
+    + `<span class="mem">${fmt(Object.keys(state.results.precincts).length)} precincts</span></div>`
+    + `<div class="vintage">${esc(meta.name)} · precinct geometry as published for this election</div>`
+    + contestHeader(c)
+    + (T.county && T.county.registered
+        ? `<div class="card"><div class="lbl">Countywide turnout</div>`
+          + `<b style="font-size:15px">${fpct(pct(T.county.ballots_cast,T.county.registered))}</b>`
+          + ` <span style="font-size:12px;color:#5a5547">${fmt(T.county.ballots_cast)} of ${fmt(T.county.registered)} registered</span></div>`
+        : "")
+    + registrationCard()
+    + `<div class="lbl" style="margin-top:14px">By jurisdiction · ${esc(label)}</div>`
+    + rows.map(r=>
+        `<button class="cityrow" data-city="${esc(r.city)}">`
+        + `<span class="top"><span class="cn">${esc(r.city)}</span><span class="mv">${esc(r.m.txt)}</span></span>`
+        + `<span class="sub2">${r.n} precinct${r.n===1?"":"s"}`
+        + (r.votes? ` · ${fmt(r.votes)} votes`:" · not on this ballot")
+        + `</span></button>`).join("")
+    + `<div style="font-size:12.5px;color:#5a5547;margin-top:10px">Jurisdiction comes from the city
+        contests each precinct votes in, with the county's city outlines as fallback.
+        “Unincorporated” is county territory outside any city.</div>`;
+}
+
+function cityView(c,meta){
+  const pids=(state.results.cities[state.city]||[]).slice();
+  const ct=cityTotal(state.contest,state.city);
+  const cmap=colorMap();
+  const T=(state.results.turnout||{}).cities||{};
+  const t=T[state.city]||{};
+  const limit = c.kind==="measure"? null : 8;
+
+  pids.sort((a,b)=>{
+    const ea=state.results.precincts[a].contests[state.contest];
+    const eb=state.results.precincts[b].contests[state.contest];
+    return sumv(eb&&eb.choices)-sumv(ea&&ea.choices);
+  });
+
+  let html = `<button class="back" id="backBtn">← All of Alameda County</button>`
+    + `<div class="dhead"><h2>${esc(state.city)}</h2>`
+    + `<span class="mem">${pids.length} precinct${pids.length===1?"":"s"}</span></div>`
+    + `<div class="vintage">${esc(meta.name)}</div>`
+    + `<div class="contestTitle"><b>${esc(state.contest)}</b></div>`;
+
+  if(ct){
+    html += `<div class="subtotal"><div class="lbl">${esc(state.city)} subtotal</div>`
+      + resultsTable(ct.choices, cmap, limit)
+      + `<div style="font-size:12.5px;color:#5a5547;margin-top:4px">`
+      + `${fmt(sumv(ct.choices))} votes`
+      + (t.registered? ` · turnout ${fpct(pct(t.ballots_cast,t.registered))}`:"")
+      + `</div></div>`;
+  } else {
+    html += `<div class="card note">This contest was not on the ballot in ${esc(state.city)}.</div>`;
+  }
+
+  const cr=cityReg(state.city);
+  if(cr) html += `<div class="card"><div class="lbl">${esc(state.city)} · registered by party</div>`
+    + regBars(cr) + `</div>`;
+
+  if(state.mode==="residual" && ct){
+    const f=regFit();
+    html += `<div class="card"><div class="lbl">vs registration · ${esc(state.choice)}</div>`
+      + (f? pids.map(pid=>{
+          const p=state.results.precincts[pid], e=p.contests[state.contest];
+          const yhat=predicted(p);
+          if(!e || yhat==null) return "";
+          const n=sumv(e.choices); if(!n) return "";
+          const y=(e.choices[state.choice]||0)/n, r=y-yhat;
+          const se=Math.sqrt(Math.max(y*(1-y),1e-6)/n);
+          const ok=Math.abs(r)>=MATERIAL && Math.abs(r)>1.96*se;
+          const w=Math.min(50,Math.abs(r)/RESID_MAX*50);
+          return `<div class="dvrow"><div class="top"><span>${esc(pid)}`
+            + `<span style="color:#8a8a84"> · predicted ${fpct(yhat*100,1)}, actual ${fpct(y*100,1)}</span></span>`
+            + `<span class="dev" style="color:${ok?(r>0?"#2166ac":"#b35806"):"#8a8a84"}">`
+            + `${r>0?"+":""}${(r*100).toFixed(1)} pts${ok?"":" (noise)"}</span></div>`
+            + `<div class="dvbar"><div class="z"></div>`
+            + `<div class="seg" style="${r>0?`left:50%`:`right:50%`};width:${w}%;`
+            + `background:${ok?(r>0?"#2166ac":"#b35806"):"#c3b48a"}"></div></div></div>`;
+        }).join("")
+        : `<div style="font-size:12px;color:#744800">Not enough precincts with registration to fit this contest.</div>`)
+      + `</div>`;
+  }
+
+  if(state.mode==="deviation" && ct){
+    const base=countyTotal(state.contest);
+    const bp=pct(base.choices[state.choice]||0,sumv(base.choices))/100;
+    html += `<div class="card"><div class="lbl">vs countywide · ${esc(state.choice)}</div>`
+      + pids.map(pid=>{
+          const e=state.results.precincts[pid].contests[state.contest];
+          if(!e) return "";
+          const n=sumv(e.choices); if(!n) return "";
+          const pr=(e.choices[state.choice]||0)/n, diff=pr-bp;
+          const se=Math.sqrt(pr*(1-pr)/n + bp*(1-bp)/(sumv(base.choices)||1));
+          const ok=Math.abs(diff)>1.96*se && Math.abs(diff)>=MATERIAL;
+          const w=Math.min(50,Math.abs(diff)/DEV_MAX*50);
+          return `<div class="dvrow"><div class="top"><span>${esc(pid)}</span>`
+            + `<span class="dev" style="color:${ok?(diff>0?"#2166ac":"#b35806"):"#8a8a84"}">`
+            + `${diff>0?"+":""}${(diff*100).toFixed(1)} pts${ok?"":" (noise)"}</span></div>`
+            + `<div class="dvbar"><div class="z"></div>`
+            + `<div class="seg" style="${diff>0?`left:50%`:`right:50%`};width:${w}%;`
+            + `background:${ok?(diff>0?"#2166ac":"#b35806"):"#c3b48a"}"></div></div></div>`;
+        }).join("")
+      + `</div>`;
+  }
+
+  html += `<div class="lbl" style="margin-top:14px">Precincts</div>`;
+  html += pids.map(pid=>{
+    const p=state.results.precincts[pid];
+    const e=p.contests[state.contest];
+    const turn = p.registered? `${fpct(pct(p.ballots_cast,p.registered))} turnout` : "";
+    const r=p.reg;
+    const regLine = (r && r.totreg)
+      ? `<div style="font-size:12.5px;color:#5a5547;margin-top:3px">`
+        + `registered: ${fpct(100*(r.dem||0)/r.totreg,0)} D · ${fpct(100*(r.rep||0)/r.totreg,0)} R · `
+        + `${fpct(100*(r.npp||0)/r.totreg,0)} NPP <span style="color:#9a9a94">(${fmt(r.totreg)})</span></div>`
+      : "";
+    return `<div class="prec ${pid===state.focus?"focus":""}" id="prec-${esc(pid)}">`
+      + `<button class="ph" data-pid="${esc(pid)}">`
+      + `<span class="pid">${esc(pid)}</span>`
+      + `<span class="turn">${turn}${overReg(p)?" ⚑":""}</span></button>`
+      + regLine
+      + (e? resultsTable(e.choices, cmap, limit)
+          : `<div style="font-size:12px;color:#5a5547;font-style:italic;margin-top:4px">not on this ballot</div>`)
+      + `</div>`;
+  }).join("");
+  return html;
+}
+
+function creditBlock(meta){
+  const s=meta.sources||{};
+  return `<div class="credit">
+    <b>${esc(meta.name)}</b><br>
+    Contests shown: statewide offices, Congress and state propositions only — see the
+    <a href="./index.html" class="src">Berkeley map</a> for local races.<br>
+    Tallies: ${isPrelim()? "Alameda County Registrar of Voters, live results feeds (preliminary)"
+      : "Alameda County Registrar of Voters, Statement of Vote"}${s.election_page?` (<a class="src" href="${esc(s.election_page)}" target="_blank" rel="noopener">election page</a>)`:""}.<br>
+    Precinct geometry: Alameda County Open Data Hub, as published for this election.<br>
+    Basemap: Esri, HERE, Garmin, © OpenStreetMap contributors.
+    ${(state.manifest.pending||[]).length? `<br><br><b>Not yet mappable:</b> `
+      + (state.manifest.pending||[]).map(p=>`${esc(p.name)} — ${esc(p.reason)}`).join("; ")+"." : ""}
+  </div>`;
+}
+
+function wirePanel(){
+  document.querySelectorAll(".cityrow").forEach(b=> b.onclick=()=>{
+    state.city=b.dataset.city; state.focus=null; render();
+    const feats=state._geo.features.filter(f=>{
+      const p=state.results.precincts[f.properties.precinct];
+      return p && p.city===state.city; });
+    fitTo(feats);
+  });
+  const back=document.getElementById("backBtn");
+  if(back) back.onclick=()=>{ state.city=null; state.focus=null; render(); fitToContest(); };
+  document.querySelectorAll(".prec .ph").forEach(b=> b.onclick=()=>{
+    state.focus=b.dataset.pid; render();
+    const f=state._geo.features.find(x=>x.properties.precinct===state.focus);
+    if(f) fitTo([f]);
+  });
+  document.querySelectorAll('.tabs button[data-tab]').forEach(b=> b.onclick=()=>{
+    if(state.tab===b.dataset.tab) return;
+    state.tab=b.dataset.tab; render();
+  });
+  document.querySelectorAll('.lrow button.golink').forEach(b=> b.onclick=()=>{
+    state.city=null; state.tab="map";
+    setContest(b.dataset.contest,{fit:true});
+  });
+}
+
+/* what this map puts in the peek strip and after the mode name */
+phoneHooks({
+  label(){
+    if(!state.results) return "";
+    if(state.focus) return `Precinct ${state.focus}`;
+    if(state.city) return state.city;
+    const ct=countyTotal(state.contest), ch=ct&&ct.choices;
+    if(!ch || !sumv(ch)) return "";
+    const [w,v]=winnerOf(ch);
+    return `<b>${esc(w)} ${fpct(pct(v,sumv(ch)))}</b> · ${fmt(sumv(ch))} votes`;
+  },
+  modeSuffix(){
+    if(state.mode==="partyreg") return " · "+(PARTY_LABEL[state.party]||state.party);
+    if(state.choice && (state.mode==="choice"||state.mode==="deviation"||state.mode==="residual"))
+      return " · "+state.choice.replace(/^[A-Z]{2,4}\s*-\s*/,"");
+    return "";
+  }
+});
+
+
+function syncModes(){
+  document.querySelectorAll('.modes button[data-mode]').forEach(b=>
+    b.classList.toggle("active", b.dataset.mode===state.mode));
+}
+function wireControls(){
+  document.getElementById("electionSel").onchange = async e=>{
+    state.focus=null;
+    await loadElection(e.target.value);
+  };
+  document.getElementById("contestSel").onchange = e=>{ setContest(e.target.value,{fit:true}); };
+  document.querySelectorAll('.modes button[data-mode]').forEach(b=> b.onclick=async ()=>{
+    if(b.disabled) return;
+    state.mode=b.dataset.mode; syncModes();
+    if(state.mode==="partyreg"||state.mode==="residual") await ensureRegistration();
+    render();
+  });
+  document.getElementById("choiceSel").onchange = e=>{ state.choice=e.target.value; render(); };
+  const ps=document.getElementById("partySel");
+  if(ps) ps.onchange = e=>{ state.party=e.target.value; render(); };
+  document.getElementById("resetView").onclick = ()=>{
+    state.city=null; state.focus=null; render(); fitToContest();
+  };
+  document.getElementById("shareBtn").onclick = async ()=>{
+    updateHash();                       // make sure the link reflects what is on screen
+    const btn=document.getElementById("shareBtn"), url=await shareUrl();
+    const done=ok=>{ btn.textContent = ok? "✓ Link copied" : "⚠ Copy failed — select the URL bar";
+      setTimeout(()=>btn.textContent="Copy link", 2200); };
+    try { await navigator.clipboard.writeText(url); done(true); }
+    catch(e){
+      // clipboard API needs a secure context; fall back to a selectable textarea
+      try { const t=document.createElement("textarea"); t.value=url;
+        t.style.position="fixed"; t.style.opacity="0"; document.body.appendChild(t);
+        t.select(); const ok=document.execCommand("copy"); document.body.removeChild(t); done(ok); }
+      catch(_){ done(false); }
+    }
+  };
+  wirePhoneUI();
+  document.getElementById("aboutBtn").onclick = ()=> document.getElementById("about").style.display="flex";
+  document.getElementById("aboutOk").onclick  = ()=> document.getElementById("about").style.display="none";
+  document.getElementById("about").onclick = e=>{
+    if(e.target.id==="about") document.getElementById("about").style.display="none"; };
+  document.addEventListener("keydown", e=>{
+    if(e.key==="Escape") document.getElementById("about").style.display="none"; });
+  syncModes();
+}
+
+boot();
+</script>
+</body>
+</html>

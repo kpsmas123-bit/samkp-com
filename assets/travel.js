@@ -12,7 +12,7 @@ var Travel=(function(){
   function key(u){                   /* 'home', 'portfolio', 'd1' ... or null for somewhere else */
     if(u.origin!==ROOT.origin&&u.protocol!=='file:'||u.pathname.indexOf(ROOT.pathname)!==0)return null;
     var p=u.pathname.slice(ROOT.pathname.length).replace(/(^|\/)index(\.html)?$/,'$1').replace(/\.html$/,'').replace(/\/$/,'');
-    return p===''?'home':/^(portfolio|resume|contact|consulting|precinct-map|d1|buffers)$/.test(p)?p:null;
+    return p===''?'home':/^(portfolio|resume|contact|consulting|precinct-map|matching-funds|daria-site|three-reasons|d1|buffers)$/.test(p)?p:null;
   }
   var here=key(location),came=null;
   function way(from,to){             /* which way things move, as [x, y] */

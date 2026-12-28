@@ -1,0 +1,37 @@
+/* samkp.com on the precinct maps: paper, ink, gold. Loaded last, over both maps' own styles. */
+:root{--bg:#efe5ca;--ink:#26312a;--muted:#5a5547;--line:#d5c69c;--gold:#F2B417;--panel:392px}
+html,body,button,select,.maplibregl-map{font-family:Lora,Georgia,serif}
+body{background:#F1E8CF}
+#panel,#sheet,#about .box,#mbar button{background:#F4ECD6}
+#panel{border-left-color:var(--line);scrollbar-color:#c3b48a transparent}
+#controls,#legend,#countyLink,#aboutBtn,#nav a,#nav button{background:rgba(244,236,214,.97);border-color:var(--line);border-radius:4px;box-shadow:0 4px 14px rgba(60,40,15,.2)}
+#controls h1{font:400 25px/1.1 Anton,sans-serif;letter-spacing:0;text-transform:uppercase;text-shadow:1px 1px 0 var(--gold);margin:2px 0 6px}
+#controls .sub{font-size:14px;line-height:1.4;margin-bottom:4px}
+label,.card .lbl,.subtotal .lbl,.subtotal-lbl{font-size:13px!important;text-transform:none!important;letter-spacing:0!important;font-weight:600}
+select,.modes button,.toggle button,.ctrlbtn{font-size:14px;background:#FBF5E3;color:var(--ink);border-color:#c3b48a;border-radius:4px;min-height:34px}
+.modes button:hover,.toggle button:hover,.ctrlbtn:hover,#countyLink:hover,#aboutBtn:hover{border-color:var(--ink)}
+.modes button.active,#about .ok{background:#1F3A2E;border-color:#1F3A2E;color:#EAE1C6}
+.modes button:disabled{opacity:.45}
+.morebtn{font-size:13.5px}
+#rcvNote,#prelimChip,#partyNote{font-size:13px!important;border-radius:4px}
+#countyLink,#nav a,#nav button{font-size:14px;font-weight:600}
+#legend{font-size:13.5px}
+#panel h2,.dhead h2,#about h2{font-family:Lora,Georgia,serif;font-size:21px;font-weight:600}
+.contestTitle{font-size:16px}.card,.subtotal{border-radius:4px}
+table.res{font-size:14.5px}.dhead .mem,.vintage,.credit,.noballot{font-size:13px}
+#about p,#about ul{font-size:15px;line-height:1.55}
+a.src,.reset{color:#14665a}
+:focus-visible{outline:2px solid #14665a!important;outline-offset:2px}
+.maplibregl-ctrl-group{background:#F4ECD6;border-radius:4px}
+.maplibregl-ctrl-group button{min-height:36px;width:36px}
+.street,.place{pointer-events:none}
+.street span,.place span{display:block;white-space:nowrap;color:#33240f;text-shadow:0 0 3px #F1E8CF,0 0 3px #F1E8CF,0 0 2px #F1E8CF}
+.street span{font:italic 400 13px/1 Lora,Georgia,serif}.place span{font:600 14px/1 Lora,Georgia,serif}
+.far .minor{visibility:hidden}
+@media(min-width:761px){
+  #controls{width:300px;max-height:calc(100% - 24px);overflow-y:auto;scrollbar-width:thin}
+  .modes button{flex:1 1 44%}
+  #resetView,#shareBtn{float:left;width:calc(50% - 3px);font-size:13.5px}#shareBtn{margin-left:6px}#controls::after{content:"";display:block;clear:both}
+  #legend{left:324px;max-width:270px}
+}
+@media(max-width:760px){#ctlDone{margin-top:12px}#controls select{font-size:16px}.modes button,.ctrlbtn,select{min-height:44px}#mbar .v{font-size:14px}#sheetGrip .lbl{font-size:14px}.street span{font-size:12px}.place span{font-size:12.5px}}

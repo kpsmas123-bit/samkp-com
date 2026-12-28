@@ -240,7 +240,7 @@ main{position:relative;flex:1 0 auto;min-height:380px}
     function id(n){return document.getElementById(n);}
     var btn=id('shoot'),box=id('mailbox');
     var k=1,floor=0,sky=0,S={x:0,y:0,R:1},M={x:0,y:0};
-    var cur=null,wait=0,pull={x:0,y:0},grab=null,fly=null,falling=[],litter=[],inside=[],trail=null,old=null,score=0;
+    var cur=null,wait=0,lift=Math.random(),pull={x:0,y:0},grab=null,fly=null,falling=[],litter=[],inside=[],trail=null,old=null,score=0;
     function sheet(){
       var u=document.createElementNS('http://www.w3.org/2000/svg','use');
       u.setAttribute('href','#plane');id('planes').appendChild(u);return u;
@@ -260,7 +260,8 @@ main{position:relative;flex:1 0 auto;min-height:380px}
     }
     function place(){
       var small=W<760;k=small?.72:1;floor=H-12;sky=-main.offsetTop;   /* sky: the top of the page */
-      S.x=W-(small?66:Math.max(100,W*.13));S.y=small?24:Math.max(70,Math.min(H*.3,floor-130));S.R=Math.min(105,W-S.x-16);
+      S.x=W-(small?66:Math.max(100,W*.13));S.y=small?24+lift*80:70+lift*Math.max(0,floor-200);   /* lift: a different height each time the page loads. Phones keep it above the clouds */
+      S.R=Math.min(105,W-S.x-16);
       M.x=small?86:Math.max(140,W*.13);M.y=small?floor-92:Math.min(floor-150*k,H*.68);
       id('sling').setAttribute('transform','translate('+S.x+' '+S.y+') scale('+k+')');
       box.setAttribute('transform','translate('+M.x+' '+M.y+') scale('+k+')');

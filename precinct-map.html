@@ -11,89 +11,52 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/header.css">
 <script src="assets/travel.js"></script>
 <script src="assets/header.js" defer></script>
 <style>
-/* precinct map only - the shared layer lives in assets/site.css */
-/* The map is the whole page, so the header sits in flow above it rather than
-   floating over it. It keeps the site's orange field, like every other page;
-   only the height is trimmed, since the map takes whatever is left. */
+/* The map is the page: a paper sheet on the orange, under the standard header. */
 html,body{height:100%;overflow:hidden}
-body{background:var(--field);font-family:var(--ui-font),system-ui,sans-serif;display:flex;flex-direction:column}
-/* The standard header (assets/header.css), with less air around it so the map
-   keeps the room. */
-.top{flex:none;gap:8px;padding-top:14px;padding-bottom:6px}
-.map-frame{flex:1;width:100%;border:none;display:block;min-height:0}
-.map-off{flex:1;padding:40px 20px;text-align:center;color:var(--cream);font:400 17px/1.5 var(--body-font),Georgia,serif}
-.map-off a{color:var(--gold)}
-@media(max-width:760px){.top{gap:2px;padding-top:10px;padding-bottom:0}.top img{height:32px}}
+body.field{display:flex;flex-direction:column}
+.top{flex:none;gap:6px;padding-top:14px;padding-bottom:8px}
+.map-frame{flex:1;min-height:0;display:block;border:0;width:calc(100% - 48px);margin:0 auto 24px;background:#F1E8CF;border-radius:3px;box-shadow:0 14px 30px rgba(40,14,0,.32);position:relative;z-index:71}
+@media(max-width:760px){.top{gap:0;padding-top:10px;padding-bottom:0}.top img{height:32px}.map-frame{width:100%;margin:0;border-radius:0;box-shadow:none}}
 </style></head>
-<body>
+<body class="field">
 <header class="top">
   <a id="mark" href="index.html" draggable="false"><img draggable="false" src="assets/logo-wordmark.webp" alt="SamKP.com, home" width="480" height="122"></a>
   <nav class="quiet" aria-label="samkp.com"><a href="portfolio.html">Portfolio</a><a href="resume.html">Resume</a><a href="contact.html">Contact</a></nav>
 </header>
 <iframe id="mapFrame" class="map-frame" title="Berkeley Precinct Map" allow="fullscreen"></iframe>
-<noscript><p style="padding:16px;color:#EAE1C6">The precinct map needs JavaScript.
-  <a style="color:#F2B417" href="https://kpsmas123-bit.github.io/berkeley-precinct-map/">Open it directly</a>.</p></noscript>
+<noscript><p style="padding:16px">The precinct map needs JavaScript.</p></noscript>
 <script>
-/* Deep links.
-   The map lives on GitHub Pages in its own repo and is embedded here, so without
-   this bridge every samkp.com visitor landed on the default view and a link to a
-   particular contest or candidate could only be shared as a github.io URL.
-
-   URL scheme on this page:
-     /precinct-map.html#<berkeley map hash>
-     /precinct-map.html#county/<county map hash>
-   e.g. #county/2024-11-general/u-s-representative-12th-congressional-district/deviation/c-lateefah-simon
-
-   The map posts its hash here whenever it changes, so the address bar always
-   describes what is on screen, and it asks for this page's URL when someone uses
-   its "copy link" button. Only messages from the map's own origin are honoured. */
+/* Links to one view.
+     precinct-map.html#<view>          the Berkeley map
+     precinct-map.html#county/<view>   the county map
+   The maps are pages in precinct-map/. They report their view here, so the address bar always
+   describes what is on screen, and "Copy link" gives this page's address. */
 (function () {
-  var BASE = "https://kpsmas123-bit.github.io/berkeley-precinct-map/";
-  var ORIGIN = "https://kpsmas123-bit.github.io";
   var frame = document.getElementById("mapFrame");
-
-  function srcFromHash() {
-    var h = (location.hash || "").replace(/^#/, "");
-    var county = /^county(\/|$)/.test(h);
+  function src() {
+    var h = location.hash.replace(/^#/, ""), county = /^county(\/|$)/.test(h);
     if (county) h = h.replace(/^county\/?/, "");
-    return BASE + (county ? "county.html" : "index.html") + (h ? "#" + h : "");
+    return "precinct-map/" + (county ? "county" : "index") + ".html" + (h ? "#" + h : "");
   }
-  /* somewhere that refuses embedded sites: say so, and link to it */
-  document.addEventListener("securitypolicyviolation", function (e) {
-    if (!/^(frame|child)-src/.test(e.effectiveDirective) || !frame.parentNode) return;
-    var p = document.createElement("p");
-    p.className = "map-off";
-    p.innerHTML = 'The map can\u2019t load inside this preview. <a target="_blank" rel="noopener">Open the map</a>';
-    p.querySelector("a").href = srcFromHash();
-    frame.replaceWith(p);
-  });
-  frame.src = srcFromHash();
-
-  window.addEventListener("message", function (ev) {
-    if (ev.origin !== ORIGIN) return;
+  frame.src = src();
+  addEventListener("message", function (ev) {
+    if (ev.source !== frame.contentWindow) return;
     var d = ev.data || {};
     if (d.type === "bpm:hash") {
       var inner = String(d.hash || "").replace(/^#/, "");
       var h = d.page === "county" ? "#county" + (inner ? "/" + inner : "") : (inner ? "#" + inner : "");
-      if (location.hash !== h) {
-        history.replaceState(null, "", location.pathname + location.search + h);
-      }
-    } else if (d.type === "bpm:share-url-request" && ev.source) {
-      ev.source.postMessage({ type: "bpm:share-url", url: location.href }, ORIGIN);
+      if (location.hash !== h) try { history.replaceState(null, "", location.pathname + location.search + h); } catch (e) {}
+    } else if (d.type === "bpm:share-url-request") {
+      ev.source.postMessage({ type: "bpm:share-url", url: location.href }, "*");
     }
   });
-
-  // back/forward, or someone pasting a different link into the address bar
-  window.addEventListener("hashchange", function () {
-    var want = srcFromHash();
-    if (frame.src !== want) frame.src = want;
-  });
+  addEventListener("hashchange", function () { frame.contentWindow.location.replace(new URL(src(), document.baseURI)); });
 })();
 </script>
 <script data-goatcounter="https://samkp.goatcounter.com/count"

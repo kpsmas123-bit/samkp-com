@@ -139,7 +139,12 @@ void main(){
   function words(x,el,rest){
     var r=el.getBoundingClientRect(),c=getComputedStyle(el);if(!r.width)return;
     if(c.backgroundColor!=='rgba(0, 0, 0, 0)'){x.save();shade(x,'rgba(40,14,0,.24)',5,12);x.fillStyle=c.backgroundColor;x.fillRect(r.left,r.top,r.width,r.height);x.restore();}   /* the paper label */
-    x.font=c.fontWeight+' '+c.fontSize+' '+c.fontFamily;x.fillStyle=c.color;x.textBaseline='middle';x.textAlign='center';x.fillText(el.textContent,r.left+r.width/2,r.top+r.height/2+1);
+    x.font=c.fontWeight+' '+c.fontSize+' '+c.fontFamily;x.fillStyle=c.color;x.textBaseline='middle';x.textAlign='center';
+    var n=el.firstChild,g=document.createRange(),lines=[],m,re=/\S+/g;      /* line by line, broken where the page breaks it */
+    if(!n||n.nodeType!==3){x.fillText(el.textContent,r.left+r.width/2,r.top+r.height/2+1);return;}
+    while((m=re.exec(n.data))){g.setStart(n,m.index);g.setEnd(n,re.lastIndex);var q=g.getBoundingClientRect(),l=lines[lines.length-1];
+      if(l&&Math.abs(l.y-q.top)<q.height/2)l.t+=' '+m[0];else lines.push({t:m[0],y:q.top,h:q.height});}
+    lines.forEach(function(l){x.fillText(l.t,r.left+r.width/2,l.y+l.h/2+1);});
   }
   function canvasFor(){
     var W=document.documentElement.clientWidth,H=innerHeight,mx=W*.12,my=H*.5,k=Math.min(devicePixelRatio||1,2,3400/(W+2*mx),3400/(H+2*my));
@@ -241,7 +246,7 @@ void main(){
       cv.width=Math.round(W*px);cv.height=Math.round(H*px);cv.style.cssText='position:fixed;left:0;top:0;z-index:100;touch-action:none;width:'+W+'px;height:'+H+'px';px=cv.width/W;
       gl.viewport(0,0,cv.width,cv.height);
       var rim=.15*Math.min(W,H)+20,ow,oh;
-      ['kara','cecilia','map','terrain','daria'].forEach(function(id,j){
+      ['kara','cecilia','map','gould','daria'].forEach(function(id,j){
         var v=WINS.filter(function(q){return q.id===id;})[0],h=v.pane||v.hole,cx=(h[0]+h[2]/2)/100,cy=(h[1]+h[3]/2)/100;
         var s=j?.93*Math.min(ow/v.w,oh/v.h):1.86*rim/Math.hypot(v.w,v.h);
         gl.uniform4f(gl.getUniformLocation(pr,'size['+j+']'),v.w*s,v.h*s,order[id],id==='map'?1:0);
