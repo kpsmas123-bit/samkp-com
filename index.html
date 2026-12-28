@@ -418,7 +418,7 @@ initReveal();
 
   /* a few seconds in, he sinks slowly down the gap left of the logo, turning, and bumps into its side and
      the cutout below. Speeds are shares of the screen height, so it takes as long on any screen */
-  var ARRIVES=5000,GRAVITY=.18,FALLS=3.6,arrived=reduce;
+  var ARRIVES=2000,GRAVITY=.18,FALLS=3.6,arrived=reduce;
   function arrive(){
     if(arrived||!sam)return;
     arrived=true;sam.classList.remove('due');
